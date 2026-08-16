@@ -1,0 +1,404 @@
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.orm import Session
+
+from App.Database.session import SessionLocal
+
+from App.Models.flag import Flag
+from App.Models.environment import Environment
+from App.Models.targeting_rule import TargetingRule
+
+from App.Schemas.evaluation import EvaluationRequest
+from App.Schemas.feat_flag import FlagCreate, FlagUpdate
+from App.Schemas.targeting_rule import (
+    TargetingRuleCreate,
+    TargetingRuleUpdate
+)
+from App.Schemas.environment import (
+    EnvironmentCreate,
+    EnvironmentUpdate
+)
+
+from App.Services.evaluation_engine import evaluate_flag
+from App.Cache.redis_client import redis_client
+
+router = APIRouter()
+
+
+
+# DATABASE DEPENDENCY
+
+
+def get_db():
+    db = SessionLocal()
+
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+
+# FLAG APIs
+
+# GET /flags
+# Get All Flags
+@router.get("/flags")
+def get_all_flags(
+    db: Session = Depends(get_db)
+):
+    return db.query(Flag).all()
+
+
+# POST /flags
+# Create Flag
+@router.post("/flags")
+def create_flag(
+    request: FlagCreate,
+    db: Session = Depends(get_db)
+):
+    flag = Flag(
+        **request.model_dump()
+    )
+
+    db.add(flag)
+    db.commit()
+    db.refresh(flag)
+
+    return flag
+
+
+# GET /flags/{flag_id}
+# Get Flag
+@router.get("/flags/{flag_id}")
+def get_flag(
+    flag_id: str,
+    db: Session = Depends(get_db)
+):
+    flag = (
+        db.query(Flag)
+        .filter(Flag.id == flag_id)
+        .first()
+    )
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    return flag
+
+
+# PUT /flags/{flag_id}
+# Update Flag
+@router.put("/flags/{flag_id}")
+def update_flag(
+    flag_id: str,
+    request: FlagUpdate,
+    db: Session = Depends(get_db)
+):
+    flag = (
+        db.query(Flag)
+        .filter(Flag.id == flag_id)
+        .first()
+    )
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    update_data = request.model_dump(
+        exclude_unset=True
+    )
+
+    for key, value in update_data.items():
+        setattr(flag, key, value)
+
+    db.commit()
+    cache_key = f"{flag.environment.name}:{flag.key}"
+    redis_client.delete(cache_key)
+    db.refresh(flag)
+
+    return flag
+
+
+# DELETE /flags/{flag_id}
+# Delete Flag
+@router.delete("/flags/{flag_id}")
+def delete_flag(
+    flag_id: str,
+    db: Session = Depends(get_db)
+):
+    flag = (
+        db.query(Flag)
+        .filter(Flag.id == flag_id)
+        .first()
+    )
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+    
+    cache_key = f"{flag.environment.name}:{flag.key}"
+    db.delete(flag)
+    db.commit()
+    redis_client.delete(cache_key)
+
+    return {
+        "success": True,
+        "message": "Flag deleted successfully"
+    }
+
+
+
+# FLAG EVALUATION
+
+
+# POST /evaluate
+# Evaluate
+@router.post("/evaluate")
+def evaluate(
+    request: EvaluationRequest,
+    db: Session = Depends(get_db)
+):
+    return evaluate_flag(
+        db=db,
+        flag_key=request.flag_key,
+        environment_name=request.environment_name,
+        user_context=request.user_context
+    )
+
+
+
+# TARGETING RULE APIs
+
+
+# GET /targeting-rules
+# Get All Targeting Rules
+@router.get("/targeting-rules")
+def get_all_targeting_rules(
+    db: Session = Depends(get_db)
+):
+    return (
+        db.query(TargetingRule)
+        .order_by(TargetingRule.priority.asc())
+        .all()
+    )
+
+
+# POST /targeting-rules
+# Create Targeting Rule
+@router.post("/targeting-rules")
+def create_targeting_rule(
+    request: TargetingRuleCreate,
+    db: Session = Depends(get_db)
+):
+    rule = TargetingRule(
+        **request.model_dump()
+    )
+
+    db.add(rule)
+    db.commit()
+    db.refresh(rule)
+
+    return rule
+
+
+# GET /targeting-rules/{rule_id}
+# Get Targeting Rule
+@router.get("/targeting-rules/{rule_id}")
+def get_targeting_rule(
+    rule_id: str,
+    db: Session = Depends(get_db)
+):
+    rule = (
+        db.query(TargetingRule)
+        .filter(TargetingRule.id == rule_id)
+        .first()
+    )
+
+    if not rule:
+        raise HTTPException(
+            status_code=404,
+            detail="Targeting rule not found"
+        )
+
+    return rule
+
+
+# PUT /targeting-rules/{rule_id}
+# Update Targeting Rule
+@router.put("/targeting-rules/{rule_id}")
+def update_targeting_rule(
+    rule_id: str,
+    request: TargetingRuleUpdate,
+    db: Session = Depends(get_db)
+):
+    rule = (
+        db.query(TargetingRule)
+        .filter(TargetingRule.id == rule_id)
+        .first()
+    )
+
+    if not rule:
+        raise HTTPException(
+            status_code=404,
+            detail="Targeting rule not found"
+        )
+
+    update_data = request.model_dump(
+        exclude_unset=True
+    )
+
+    for key, value in update_data.items():
+        setattr(rule, key, value)
+
+    db.commit()
+    db.refresh(rule)
+
+    return rule
+
+
+# DELETE /targeting-rules/{rule_id}
+# Delete Targeting Rule
+@router.delete("/targeting-rules/{rule_id}")
+def delete_targeting_rule(
+    rule_id: str,
+    db: Session = Depends(get_db)
+):
+    rule = (
+        db.query(TargetingRule)
+        .filter(TargetingRule.id == rule_id)
+        .first()
+    )
+
+    if not rule:
+        raise HTTPException(
+            status_code=404,
+            detail="Targeting rule not found"
+        )
+
+    db.delete(rule)
+    db.commit()
+
+    return {
+        "success": True,
+        "message": "Targeting rule deleted successfully"
+    }
+
+
+# ENVIRONMENT APIs
+
+
+# GET /environments
+# Get All Environments
+@router.get("/environments")
+def get_all_environments(
+    db: Session = Depends(get_db)
+):
+    return db.query(Environment).all()
+
+
+# POST /environments
+# Create Environment
+@router.post("/environments")
+def create_environment(
+    request: EnvironmentCreate,
+    db: Session = Depends(get_db)
+):
+    environment = Environment(
+        **request.model_dump()
+    )
+
+    db.add(environment)
+    db.commit()
+    db.refresh(environment)
+
+    return environment
+
+
+# GET /environments/{environment_id}
+# Get Environment
+@router.get("/environments/{environment_id}")
+def get_environment(
+    environment_id: str,
+    db: Session = Depends(get_db)
+):
+    environment = (
+        db.query(Environment)
+        .filter(Environment.id == environment_id)
+        .first()
+    )
+
+    if not environment:
+        raise HTTPException(
+            status_code=404,
+            detail="Environment not found"
+        )
+
+    return environment
+
+
+# PUT /environments/{environment_id}
+# Update Environment
+@router.put("/environments/{environment_id}")
+def update_environment(
+    environment_id: str,
+    request: EnvironmentUpdate,
+    db: Session = Depends(get_db)
+):
+    environment = (
+        db.query(Environment)
+        .filter(Environment.id == environment_id)
+        .first()
+    )
+
+    if not environment:
+        raise HTTPException(
+            status_code=404,
+            detail="Environment not found"
+        )
+
+    update_data = request.model_dump(
+        exclude_unset=True
+    )
+
+    for key, value in update_data.items():
+        setattr(environment, key, value)
+
+    db.commit()
+    db.refresh(environment)
+
+    return environment
+
+
+# DELETE /environments/{environment_id}
+# Delete Environment
+@router.delete("/environments/{environment_id}")
+def delete_environment(
+    environment_id: str,
+    db: Session = Depends(get_db)
+):
+    environment = (
+        db.query(Environment)
+        .filter(Environment.id == environment_id)
+        .first()
+    )
+
+    if not environment:
+        raise HTTPException(
+            status_code=404,
+            detail="Environment not found"
+        )
+
+    db.delete(environment)
+    db.commit()
+
+    return {
+        "success": True,
+        "message": "Environment deleted successfully"
+    }

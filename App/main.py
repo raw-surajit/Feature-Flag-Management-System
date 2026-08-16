@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from sqlalchemy import text
 from App.Database.session import engine
+from App.Api.flag_routes import router
 
 import App.Models  # Ensures models are registered with Base
 
@@ -28,3 +29,5 @@ def home():
             "message": "Database connection failed",
             "error": str(e)
         }
+
+app.include_router(router)
