@@ -11,4 +11,5 @@ class AuditLog(Base):
     action = Column(String(50), nullable=False)
     previous_state = Column(JSON, nullable=True)
     new_state = Column(JSON, nullable=True)
+    diff = Column(JSON, nullable=True)
     timestamp = Column(DateTime(timezone=True), server_default=func.now())

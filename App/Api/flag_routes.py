@@ -6,6 +6,8 @@ from App.Database.session import SessionLocal
 from App.Models.flag import Flag
 from App.Models.environment import Environment
 from App.Models.targeting_rule import TargetingRule
+from App.Models.flag_evaluation_analytics import FlagEvaluationAnalytics
+from App.Models.audit_log import AuditLog
 
 from App.Schemas.evaluation import EvaluationRequest
 from App.Schemas.feat_flag import FlagCreate, FlagUpdate
@@ -19,6 +21,8 @@ from App.Schemas.environment import (
 )
 
 from App.Services.evaluation_engine import evaluate_flag
+from App.Services.evaluation_analytics import get_current_analytics
+from App.Services.audit_service import create_audit_log
 from App.Cache.redis_client import redis_client
 
 router = APIRouter()
@@ -61,6 +65,29 @@ def create_flag(
     )
 
     db.add(flag)
+    db.flush()
+
+    new_state = {
+        "id": flag.id,
+        "key": flag.key,
+        "type": flag.type,
+        "default_value": flag.default_value,
+        "enabled": flag.enabled,
+        "description": flag.description,
+        "owner_team": flag.owner_team,
+        "environment_id": flag.environment_id
+    }
+
+    create_audit_log(
+        db=db,
+        flag_key=flag.key,
+        environment_id=flag.environment_id,
+        actor="system",
+        action="create",
+        previous_state=None,
+        new_state=new_state
+    )
+
     db.commit()
     db.refresh(flag)
 
@@ -109,6 +136,17 @@ def update_flag(
             detail="Flag not found"
         )
 
+    previous_state = {
+        "id": flag.id,
+        "key": flag.key,
+        "type": flag.type,
+        "default_value": flag.default_value,
+        "enabled": flag.enabled,
+        "description": flag.description,
+        "owner_team": flag.owner_team,
+        "environment_id": flag.environment_id
+    }
+
     update_data = request.model_dump(
         exclude_unset=True
     )
@@ -116,13 +154,45 @@ def update_flag(
     for key, value in update_data.items():
         setattr(flag, key, value)
 
+    db.flush()
+
+    new_state = {
+        "id": flag.id,
+        "key": flag.key,
+        "type": flag.type,
+        "default_value": flag.default_value,
+        "enabled": flag.enabled,
+        "description": flag.description,
+        "owner_team": flag.owner_team,
+        "environment_id": flag.environment_id
+    }
+
+    action = "update"
+
+    if previous_state["enabled"] is False and new_state["enabled"] is True:
+        action = "enable"
+
+    elif previous_state["enabled"] is True and new_state["enabled"] is False:
+        action = "disable"
+
+    create_audit_log(
+        db=db,
+        flag_key=flag.key,
+        environment_id=flag.environment_id,
+        actor="system",
+        action=action,
+        previous_state=previous_state,
+        new_state=new_state
+    )
+
     db.commit()
+
     cache_key = f"{flag.environment.name}:{flag.key}"
     redis_client.delete(cache_key)
+
     db.refresh(flag)
 
     return flag
-
 
 # DELETE /flags/{flag_id}
 # Delete Flag
@@ -202,6 +272,41 @@ def create_targeting_rule(
     )
 
     db.add(rule)
+    db.flush()
+
+    flag = (
+        db.query(Flag)
+        .filter(Flag.id == rule.flag_id)
+        .first()
+    )
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    new_state = {
+        "id": rule.id,
+        "flag_id": rule.flag_id,
+        "rule_type": rule.rule_type,
+        "priority": rule.priority,
+        "target_users": rule.target_users,
+        "target_groups": rule.target_groups,
+        "rollout_percentage": rule.rollout_percentage,
+        "value": rule.value
+    }
+
+    create_audit_log(
+        db=db,
+        flag_key=flag.key,
+        environment_id=flag.environment_id,
+        actor="system",
+        action="targeting_rule_create",
+        previous_state=None,
+        new_state=new_state
+    )
+
     db.commit()
     db.refresh(rule)
 
@@ -250,6 +355,29 @@ def update_targeting_rule(
             detail="Targeting rule not found"
         )
 
+    flag = (
+        db.query(Flag)
+        .filter(Flag.id == rule.flag_id)
+        .first()
+    )
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    previous_state = {
+        "id": rule.id,
+        "flag_id": rule.flag_id,
+        "rule_type": rule.rule_type,
+        "priority": rule.priority,
+        "target_users": rule.target_users,
+        "target_groups": rule.target_groups,
+        "rollout_percentage": rule.rollout_percentage,
+        "value": rule.value
+    }
+
     update_data = request.model_dump(
         exclude_unset=True
     )
@@ -257,11 +385,33 @@ def update_targeting_rule(
     for key, value in update_data.items():
         setattr(rule, key, value)
 
+    db.flush()
+
+    new_state = {
+        "id": rule.id,
+        "flag_id": rule.flag_id,
+        "rule_type": rule.rule_type,
+        "priority": rule.priority,
+        "target_users": rule.target_users,
+        "target_groups": rule.target_groups,
+        "rollout_percentage": rule.rollout_percentage,
+        "value": rule.value
+    }
+
+    create_audit_log(
+        db=db,
+        flag_key=flag.key,
+        environment_id=flag.environment_id,
+        actor="system",
+        action="targeting_rule_update",
+        previous_state=previous_state,
+        new_state=new_state
+    )
+
     db.commit()
     db.refresh(rule)
 
     return rule
-
 
 # DELETE /targeting-rules/{rule_id}
 # Delete Targeting Rule
@@ -282,7 +432,42 @@ def delete_targeting_rule(
             detail="Targeting rule not found"
         )
 
+    flag = (
+        db.query(Flag)
+        .filter(Flag.id == rule.flag_id)
+        .first()
+    )
+
+    if not flag:
+        raise HTTPException(
+            status_code=404,
+            detail="Flag not found"
+        )
+
+    previous_state = {
+        "id": rule.id,
+        "flag_id": rule.flag_id,
+        "rule_type": rule.rule_type,
+        "priority": rule.priority,
+        "target_users": rule.target_users,
+        "target_groups": rule.target_groups,
+        "rollout_percentage": rule.rollout_percentage,
+        "value": rule.value
+    }
+
     db.delete(rule)
+    db.flush()
+
+    create_audit_log(
+        db=db,
+        flag_key=flag.key,
+        environment_id=flag.environment_id,
+        actor="system",
+        action="targeting_rule_delete",
+        previous_state=previous_state,
+        new_state=None
+    )
+
     db.commit()
 
     return {
@@ -402,3 +587,53 @@ def delete_environment(
         "success": True,
         "message": "Environment deleted successfully"
     }
+
+# EVALUATION ANALYTICS API
+
+# GET /analytics
+# Get Flag Evaluation Analytics
+@router.get("/analytics")
+def get_evaluation_analytics(
+    db: Session = Depends(get_db)
+):
+
+    database_analytics = (
+        db.query(FlagEvaluationAnalytics)
+        .order_by(
+            FlagEvaluationAnalytics.evaluation_date.desc(),
+            FlagEvaluationAnalytics.evaluation_hour.desc()
+        )
+        .all()
+    )
+
+    current_analytics = get_current_analytics()
+
+    result = []
+
+    for record in database_analytics:
+
+        result.append({
+            "id": record.id,
+            "flag_id": record.flag_id,
+            "environment_id": record.environment_id,
+            "evaluation_date": str(record.evaluation_date),
+            "evaluation_hour": record.evaluation_hour,
+            "evaluation_count": record.evaluation_count
+        })
+
+    result.extend(current_analytics)
+
+    return result
+# AUDIT LOG API
+
+# GET /audit-logs
+# Get Audit Logs
+@router.get("/audit-logs")
+def get_audit_logs(
+    db: Session = Depends(get_db)
+):
+    return (
+        db.query(AuditLog)
+        .order_by(AuditLog.timestamp.desc())
+        .all()
+    )

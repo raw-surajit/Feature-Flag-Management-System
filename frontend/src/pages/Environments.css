@@ -1,0 +1,496 @@
+.environments-page {
+
+  min-height: 100vh;
+
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+}
+
+
+/* =========================================
+   HEADER
+   ========================================= */
+
+.environments-header {
+
+  width: 100%;
+
+  padding: 28px 40px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  border-bottom: 1px solid var(--border-light);
+
+}
+
+.environments-label {
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  letter-spacing: 1.5px;
+
+}
+
+.environments-header h1 {
+
+  margin: 8px 0;
+
+  font-size: 32px;
+
+  color: var(--text-primary);
+
+}
+
+.environments-header p {
+
+  margin: 0;
+
+  color: var(--text-secondary);
+
+  font-size: 14px;
+
+}
+
+
+/* =========================================
+   LOGOUT
+   ========================================= */
+
+.environments-logout {
+
+  padding: 10px 18px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.environments-logout:hover {
+
+  background: var(--bg-card);
+
+  color: var(--text-primary);
+
+}
+
+
+/* =========================================
+   CONTENT
+   ========================================= */
+
+.environments-content {
+
+  max-width: 1200px;
+
+  margin: 0 auto;
+
+  padding: 45px 32px;
+
+}
+
+
+/* =========================================
+   TOOLBAR
+   ========================================= */
+
+.environments-toolbar {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 30px;
+
+}
+
+.environments-toolbar h2 {
+
+  margin: 0 0 6px;
+
+  font-size: 22px;
+
+  color: var(--text-primary);
+
+}
+
+.environments-toolbar p {
+
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: 14px;
+
+}
+
+
+/* =========================================
+   BACK BUTTON
+   ========================================= */
+
+.back-dashboard-button {
+
+  padding: 10px 16px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 8px;
+
+  background: var(--bg-card);
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.back-dashboard-button:hover {
+
+  color: var(--text-primary);
+
+  border-color: var(--text-muted);
+
+}
+
+
+/* =========================================
+   ENVIRONMENT GRID
+   ========================================= */
+
+.environment-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 20px;
+
+}
+
+
+/* =========================================
+   ENVIRONMENT CARD
+   ========================================= */
+
+.environment-card {
+
+  padding: 24px;
+
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-card);
+
+  border-radius: 12px;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease;
+
+}
+
+.environment-card:hover {
+
+  transform: translateY(-3px);
+
+  border-color: var(--text-muted);
+
+}
+
+
+/* =========================================
+   CARD HEADER
+   ========================================= */
+
+.environment-card-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  margin-bottom: 22px;
+
+}
+
+.environment-icon {
+
+  width: 42px;
+
+  height: 42px;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background: var(--icon-bg);
+
+  color: var(--accent);
+
+  font-size: 20px;
+
+}
+
+.environment-status {
+
+  padding: 5px 9px;
+
+  border-radius: 20px;
+
+  background: var(--icon-bg);
+
+  color: var(--accent);
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+}
+
+
+/* =========================================
+   CARD TITLE
+   ========================================= */
+
+.environment-card h3 {
+
+  margin: 0 0 16px;
+
+  font-size: 20px;
+
+  color: var(--text-primary);
+
+}
+
+
+/* =========================================
+   ENVIRONMENT ID
+   ========================================= */
+
+.environment-id {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 5px;
+
+  margin-bottom: 18px;
+
+}
+
+.environment-id span {
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+
+  text-transform: uppercase;
+
+  letter-spacing: 0.8px;
+
+}
+
+.environment-id strong {
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  font-weight: 500;
+
+  word-break: break-all;
+
+}
+
+
+/* =========================================
+   DESCRIPTION
+   ========================================= */
+
+.environment-description {
+
+  margin: 0;
+
+  min-height: 45px;
+
+  color: var(--text-muted);
+
+  font-size: 13px;
+
+  line-height: 1.6;
+
+}
+
+
+/* =========================================
+   EMPTY STATE
+   ========================================= */
+
+.empty-environments {
+
+  grid-column: 1 / -1;
+
+  padding: 60px 20px;
+
+  text-align: center;
+
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-card);
+
+  border-radius: 12px;
+
+}
+
+.empty-icon {
+
+  margin-bottom: 15px;
+
+  color: var(--text-muted);
+
+  font-size: 32px;
+
+}
+
+.empty-environments h3 {
+
+  margin: 0 0 8px;
+
+  color: var(--text-primary);
+
+}
+
+.empty-environments p {
+
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: 14px;
+
+}
+
+
+/* =========================================
+   LOADING
+   ========================================= */
+
+.environments-loading {
+
+  min-height: 100vh;
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: center;
+
+  background: var(--bg-body);
+
+  color: var(--text-secondary);
+
+  font-size: 14px;
+
+}
+
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 900px) {
+
+  .environment-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
+  .environments-header {
+
+    padding: 24px 25px;
+
+  }
+
+}
+
+
+@media (max-width: 600px) {
+
+  .environment-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+  .environments-header {
+
+    padding: 20px;
+
+    align-items: flex-start;
+
+    gap: 20px;
+
+  }
+
+  .environments-header h1 {
+
+    font-size: 28px;
+
+  }
+
+  .environments-content {
+
+    padding: 30px 20px;
+
+  }
+
+  .environments-toolbar {
+
+    flex-direction: column;
+
+    align-items: flex-start;
+
+    gap: 18px;
+
+  }
+
+}

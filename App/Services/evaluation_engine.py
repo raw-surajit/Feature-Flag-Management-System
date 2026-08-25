@@ -7,6 +7,7 @@ from App.Models.user_group_membership import UserGroupMembership
 from App.Cache.redis_client import redis_client
 
 from App.Services.rollout_service import is_user_in_rollout
+from App.Services.evaluation_analytics import track_evaluation
 
 def evaluate_flag(
     db: Session,
@@ -36,6 +37,11 @@ def evaluate_flag(
             "success": False,
             "message": "Feature flag not found"
     }
+
+    track_evaluation(
+        flag_id=flag.id,
+        environment_id=environment.id
+    )
 
     cache_key = f"{environment_name}:{flag_key}"
     cached_value = redis_client.get(cache_key)
