@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -16,6 +16,14 @@ function AuditLogs() {
   const [selectedLog, setSelectedLog] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // Filters
+  const [flagFilter, setFlagFilter] = useState("");
+  const [actionFilter, setActionFilter] = useState("all");
+  const [environmentFilter, setEnvironmentFilter] = useState("all");
+  const [actorFilter, setActorFilter] = useState("");
+  const [fromDate, setFromDate] = useState("");
+  const [toDate, setToDate] = useState("");
 
 
   useEffect(() => {
@@ -149,8 +157,10 @@ function AuditLogs() {
 
   const formatValue = (value) => {
 
-    if (value === null ||
-        value === undefined) {
+    if (
+      value === null ||
+      value === undefined
+    ) {
 
       return "—";
 
@@ -202,6 +212,169 @@ function AuditLogs() {
   };
 
 
+  /*
+   * Create unique feature flag list
+   * from the audit logs.
+   */
+  const uniqueFlags = useMemo(() => {
+
+    return [
+      ...new Set(
+        auditLogs
+          .map((log) => log.flag_key)
+          .filter(Boolean)
+      )
+    ].sort();
+
+  }, [auditLogs]);
+
+
+  /*
+   * Create unique environment list
+   * from the audit logs.
+   */
+  const uniqueEnvironments = useMemo(() => {
+
+    return [
+      ...new Set(
+        auditLogs
+          .map((log) => log.environment_id)
+          .filter(Boolean)
+      )
+    ].sort();
+
+  }, [auditLogs]);
+
+
+  /*
+   * Create unique actor list
+   * from the audit logs.
+   */
+  const uniqueActors = useMemo(() => {
+
+    return [
+      ...new Set(
+        auditLogs
+          .map((log) => log.actor)
+          .filter(Boolean)
+      )
+    ].sort();
+
+  }, [auditLogs]);
+
+
+  /*
+   * Apply all filters.
+   */
+  const filteredAuditLogs = useMemo(() => {
+
+    return auditLogs.filter((log) => {
+
+      /*
+       * Feature flag filter
+       */
+      const matchesFlag =
+        !flagFilter ||
+        log.flag_key === flagFilter;
+
+
+      /*
+       * Action filter
+       */
+      const matchesAction =
+        actionFilter === "all" ||
+        log.action === actionFilter;
+
+
+      /*
+       * Environment filter
+       */
+      const matchesEnvironment =
+        environmentFilter === "all" ||
+        log.environment_id === environmentFilter;
+
+
+      /*
+       * Actor filter
+       */
+      const matchesActor =
+        !actorFilter ||
+        log.actor === actorFilter;
+
+
+      /*
+       * From date filter.
+       *
+       * The selected date starts at
+       * 00:00:00 local time.
+       */
+      const matchesFromDate =
+        !fromDate ||
+        new Date(log.timestamp) >=
+          new Date(`${fromDate}T00:00:00`);
+
+
+      /*
+       * To date filter.
+       *
+       * The selected date includes the
+       * entire day until 23:59:59.
+       */
+      const matchesToDate =
+        !toDate ||
+        new Date(log.timestamp) <=
+          new Date(`${toDate}T23:59:59.999`);
+
+
+      return (
+        matchesFlag &&
+        matchesAction &&
+        matchesEnvironment &&
+        matchesActor &&
+        matchesFromDate &&
+        matchesToDate
+      );
+
+    });
+
+  }, [
+    auditLogs,
+    flagFilter,
+    actionFilter,
+    environmentFilter,
+    actorFilter,
+    fromDate,
+    toDate
+  ]);
+
+
+  /*
+   * Check whether any filter is active.
+   */
+  const hasActiveFilters =
+    flagFilter !== "" ||
+    actionFilter !== "all" ||
+    environmentFilter !== "all" ||
+    actorFilter !== "" ||
+    fromDate !== "" ||
+    toDate !== "";
+
+
+  /*
+   * Clear all filters.
+   */
+  const clearFilters = () => {
+
+    setFlagFilter("");
+    setActionFilter("all");
+    setEnvironmentFilter("all");
+    setActorFilter("");
+    setFromDate("");
+    setToDate("");
+
+  };
+
+
   if (loading) {
 
     return (
@@ -221,6 +394,8 @@ function AuditLogs() {
 
     <div className="audit-page">
 
+
+      {/* HEADER */}
 
       <header className="audit-header">
 
@@ -242,11 +417,15 @@ function AuditLogs() {
         </div>
 
 
+        {/* ADMIN DASHBOARD BUTTON */}
+
         <button
-          className="audit-logout-button"
-          onClick={handleLogout}
+          className="audit-back-button"
+          onClick={() =>
+            navigate("/admin-dashboard")
+          }
         >
-          Logout
+          ← Admin Dashboard
         </button>
 
       </header>
@@ -254,6 +433,8 @@ function AuditLogs() {
 
       <main className="audit-content">
 
+
+        {/* TOOLBAR */}
 
         <div className="audit-toolbar">
 
@@ -265,33 +446,28 @@ function AuditLogs() {
 
             <p>
 
-              {auditLogs.length}
+              {filteredAuditLogs.length}
 
               {" "}
 
               event
-              {auditLogs.length !== 1
+              {filteredAuditLogs.length !== 1
                 ? "s"
                 : ""}
 
-              {" "}recorded
+              {" "}shown
+
+              {hasActiveFilters &&
+                ` of ${auditLogs.length}`}
 
             </p>
 
           </div>
 
-
-          <button
-            className="audit-back-button"
-            onClick={() =>
-              navigate("/admin-dashboard")
-            }
-          >
-            ← Admin Dashboard
-          </button>
-
         </div>
 
+
+        {/* ERROR */}
 
         {error && (
 
@@ -312,7 +488,292 @@ function AuditLogs() {
         )}
 
 
-        {auditLogs.length === 0 ? (
+        {/* FILTER ACTIVITY */}
+
+        <section className="audit-filters">
+
+
+          <div className="audit-filters-header">
+
+            <div>
+
+              <h3>
+                Filter Activity
+              </h3>
+
+              <p>
+                Narrow down audit events by flag,
+                action, environment, actor, or date.
+              </p>
+
+            </div>
+
+
+            {hasActiveFilters && (
+
+              <button
+                className="audit-clear-filters"
+                onClick={clearFilters}
+              >
+                Clear Filters
+              </button>
+
+            )}
+
+          </div>
+
+
+          <div className="audit-filter-grid">
+
+
+            {/* FEATURE FLAG */}
+
+            <div className="audit-filter-group">
+
+              <label>
+                Feature Flag
+              </label>
+
+              <select
+                value={flagFilter}
+                onChange={(event) =>
+                  setFlagFilter(
+                    event.target.value
+                  )
+                }
+              >
+
+                <option value="">
+                  All Feature Flags
+                </option>
+
+                {uniqueFlags.map(
+                  (flag) => (
+
+                    <option
+                      key={flag}
+                      value={flag}
+                    >
+                      {flag}
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            </div>
+
+
+            {/* ACTION */}
+
+            <div className="audit-filter-group">
+
+              <label>
+                Action
+              </label>
+
+              <select
+                value={actionFilter}
+                onChange={(event) =>
+                  setActionFilter(
+                    event.target.value
+                  )
+                }
+              >
+
+                <option value="all">
+                  All Actions
+                </option>
+
+                <option value="create">
+                  Create
+                </option>
+
+                <option value="update">
+                  Update
+                </option>
+
+                <option value="enable">
+                  Enable
+                </option>
+
+                <option value="disable">
+                  Disable
+                </option>
+
+                <option value="targeting_rule_create">
+                  Targeting Rule Create
+                </option>
+
+                <option value="targeting_rule_update">
+                  Targeting Rule Update
+                </option>
+
+                <option value="targeting_rule_delete">
+                  Targeting Rule Delete
+                </option>
+
+              </select>
+
+            </div>
+
+
+            {/* ENVIRONMENT */}
+
+            <div className="audit-filter-group">
+
+              <label>
+                Environment
+              </label>
+
+              <select
+                value={environmentFilter}
+                onChange={(event) =>
+                  setEnvironmentFilter(
+                    event.target.value
+                  )
+                }
+              >
+
+                <option value="all">
+                  All Environments
+                </option>
+
+                {uniqueEnvironments.map(
+                  (environment) => (
+
+                    <option
+                      key={environment}
+                      value={environment}
+                    >
+                      {environment}
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            </div>
+
+
+            {/* ACTOR */}
+
+            <div className="audit-filter-group">
+
+              <label>
+                Actor
+              </label>
+
+              <select
+                value={actorFilter}
+                onChange={(event) =>
+                  setActorFilter(
+                    event.target.value
+                  )
+                }
+              >
+
+                <option value="">
+                  All Actors
+                </option>
+
+                {uniqueActors.map(
+                  (actor) => (
+
+                    <option
+                      key={actor}
+                      value={actor}
+                    >
+                      {actor}
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            </div>
+
+
+            {/* FROM DATE */}
+
+            <div className="audit-filter-group">
+
+              <label>
+                From Date
+              </label>
+
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(event) =>
+                  setFromDate(
+                    event.target.value
+                  )
+                }
+              />
+
+            </div>
+
+
+            {/* TO DATE */}
+
+            <div className="audit-filter-group">
+
+              <label>
+                To Date
+              </label>
+
+              <input
+                type="date"
+                value={toDate}
+                min={fromDate || undefined}
+                onChange={(event) =>
+                  setToDate(
+                    event.target.value
+                  )
+                }
+              />
+
+            </div>
+
+
+          </div>
+
+
+          {/* FILTER RESULT */}
+
+          <div className="audit-filter-result">
+
+            Showing{" "}
+
+            <strong>
+              {filteredAuditLogs.length}
+            </strong>
+
+            {" "}of{" "}
+
+            <strong>
+              {auditLogs.length}
+            </strong>
+
+            {" "}
+            audit event
+            {auditLogs.length !== 1
+              ? "s"
+              : ""}
+
+          </div>
+
+
+        </section>
+
+
+        {/* EMPTY / TABLE */}
+
+        {filteredAuditLogs.length === 0 ? (
 
           <div className="audit-empty">
 
@@ -321,13 +782,32 @@ function AuditLogs() {
             </div>
 
             <h3>
-              No audit logs found
+
+              {hasActiveFilters
+                ? "No matching audit logs"
+                : "No audit logs found"}
+
             </h3>
 
             <p>
-              No system activity has been
-              recorded yet.
+
+              {hasActiveFilters
+                ? "Try changing or clearing your filters."
+                : "No system activity has been recorded yet."}
+
             </p>
+
+
+            {hasActiveFilters && (
+
+              <button
+                className="audit-empty-clear"
+                onClick={clearFilters}
+              >
+                Clear Filters
+              </button>
+
+            )}
 
           </div>
 
@@ -368,7 +848,7 @@ function AuditLogs() {
 
               <tbody>
 
-                {auditLogs.map(
+                {filteredAuditLogs.map(
                   (log) => (
 
                     <tr
@@ -481,6 +961,8 @@ function AuditLogs() {
         )}
 
 
+        {/* DETAILS */}
+
         {selectedLog && (
 
           <section className="audit-details">
@@ -582,18 +1064,27 @@ function AuditLogs() {
                 </h3>
 
                 <span>
-                  {getDiffEntries(selectedLog).length}
+
+                  {getDiffEntries(
+                    selectedLog
+                  ).length}
+
                   {" "}
                   field
-                  {getDiffEntries(selectedLog).length !== 1
+                  {getDiffEntries(
+                    selectedLog
+                  ).length !== 1
                     ? "s"
                     : ""}
+
                 </span>
 
               </div>
 
 
-              {getDiffEntries(selectedLog).length === 0 ? (
+              {getDiffEntries(
+                selectedLog
+              ).length === 0 ? (
 
                 <div className="audit-no-changes">
 

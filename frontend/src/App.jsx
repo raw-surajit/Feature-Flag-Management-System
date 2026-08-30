@@ -5,6 +5,7 @@ import Login from './pages/Login';
 import AdminDashboard from './pages/AdminDashboard';
 import Flags from "./pages/Flags";
 import Environments from "./pages/Environments";
+import TargetingRules from "./pages/TargetingRules";
 import Analytics from "./pages/Analytics";
 import AuditLogs from "./pages/AuditLogs";
 import ProtectedRoute from './components/ProtectedRoute';
@@ -556,6 +557,15 @@ function App() {
           element={
           <ProtectedRoute>
           <Environments />
+          </ProtectedRoute>
+        }
+        />
+
+        <Route
+          path="/targeting-rules"
+          element={
+          <ProtectedRoute>
+          <TargetingRules />
           </ProtectedRoute>
         }
         />

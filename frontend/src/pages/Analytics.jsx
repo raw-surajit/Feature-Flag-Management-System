@@ -2,8 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
-  getAnalytics
+  getAnalytics,
+  getFlags,
+  getEnvironments
 } from "../services/api";
+
+import AnalyticsChart from "../components/AnalyticsChart";
 
 import "./Analytics.css";
 
@@ -12,13 +16,19 @@ function Analytics() {
 
   const navigate = useNavigate();
 
+
   const [analytics, setAnalytics] = useState([]);
+  const [flags, setFlags] = useState([]);
+  const [environments, setEnvironments] = useState([]);
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
 
   /*
-   * LOAD ANALYTICS
+   * =========================================
+   * LOAD ANALYTICS DATA
+   * =========================================
    */
 
   useEffect(() => {
@@ -35,9 +45,36 @@ function Analytics() {
       setLoading(true);
       setError("");
 
-      const response = await getAnalytics();
 
-      setAnalytics(response.data);
+      const [
+        analyticsResponse,
+        flagsResponse,
+        environmentsResponse
+      ] = await Promise.all([
+
+        getAnalytics(),
+
+        getFlags(),
+
+        getEnvironments()
+
+      ]);
+
+
+      setAnalytics(
+        analyticsResponse.data || []
+      );
+
+
+      setFlags(
+        flagsResponse.data || []
+      );
+
+
+      setEnvironments(
+        environmentsResponse.data || []
+      );
+
 
     } catch (error) {
 
@@ -46,9 +83,11 @@ function Analytics() {
         error
       );
 
+
       setError(
         "Unable to load analytics."
       );
+
 
     } finally {
 
@@ -60,68 +99,74 @@ function Analytics() {
 
 
   /*
-   * LOGOUT
-   */
-
-  const handleLogout = () => {
-
-    localStorage.removeItem(
-      "isAuthenticated"
-    );
-
-    localStorage.removeItem(
-      "access_token"
-    );
-
-    localStorage.removeItem(
-      "admin_user"
-    );
-
-    navigate("/login");
-
-  };
-
-
-  /*
+   * =========================================
    * TOTAL EVALUATIONS
+   * =========================================
    */
 
   const totalEvaluations =
     analytics.reduce(
       (total, item) =>
         total +
-        Number(item.evaluation_count || 0),
+        Number(
+          item.evaluation_count || 0
+        ),
       0
     );
 
 
   /*
-   * UNIQUE FLAGS
+   * =========================================
+   * TOTAL FLAGS
+   *
+   * Uses the complete flag list instead
+   * of only analytics records.
+   * =========================================
    */
 
-  const uniqueFlags =
-    new Set(
-      analytics.map(
-        (item) => item.flag_id
-      )
-    ).size;
+  const totalFlags =
+    flags.length;
 
 
   /*
+   * =========================================
+   * TOTAL ENVIRONMENTS
+   *
+   * Uses the complete environment list.
+   * =========================================
+   */
+
+  const totalEnvironments =
+    environments.length;
+
+
+  /*
+   * =========================================
    * MOST EVALUATED FLAG
+   * =========================================
    */
 
   const flagEvaluationTotals =
     analytics.reduce(
       (totals, item) => {
 
-        const flagId = item.flag_id;
+        const flagId =
+          item.flag_id;
+
+
+        if (!flagId) {
+
+          return totals;
+
+        }
+
 
         totals[flagId] =
           (totals[flagId] || 0) +
           Number(
             item.evaluation_count || 0
           );
+
 
         return totals;
 
@@ -133,21 +178,56 @@ function Analytics() {
   const mostEvaluatedFlag =
     Object.entries(
       flagEvaluationTotals
-    ).sort(
-      (a, b) => b[1] - a[1]
-    )[0];
+    )
+      .sort(
+        (a, b) =>
+          b[1] - a[1]
+      )[0];
 
 
   /*
+   * =========================================
+   * MOST EVALUATED FLAG NAME
+   *
+   * Try to display the actual flag key
+   * instead of only the database ID.
+   * =========================================
+   */
+
+  const mostEvaluatedFlagData =
+    mostEvaluatedFlag
+      ? flags.find(
+          (flag) =>
+            flag.id ===
+            mostEvaluatedFlag[0]
+        )
+      : null;
+
+
+  const mostEvaluatedFlagName =
+    mostEvaluatedFlagData
+      ? mostEvaluatedFlagData.key
+      : mostEvaluatedFlag
+        ? mostEvaluatedFlag[0]
+        : "—";
+
+
+  /*
+   * =========================================
    * LOADING
+   * =========================================
    */
 
   if (loading) {
 
     return (
+
       <div className="analytics-loading">
+
         Loading analytics...
+
       </div>
+
     );
 
   }
@@ -164,15 +244,18 @@ function Analytics() {
 
       <header className="analytics-header">
 
+
         <div>
 
           <div className="analytics-label">
             EVALUATION ANALYTICS
           </div>
 
+
           <h1>
             Analytics
           </h1>
+
 
           <p>
             Monitor feature flag evaluation
@@ -183,11 +266,14 @@ function Analytics() {
 
 
         <button
-          className="analytics-logout"
-          onClick={handleLogout}
+          className="back-dashboard-button"
+          onClick={() =>
+            navigate("/admin-dashboard")
+          }
         >
-          Logout
+          ← Admin Dashboard
         </button>
+
 
       </header>
 
@@ -205,11 +291,13 @@ function Analytics() {
 
         <div className="analytics-toolbar">
 
+
           <div>
 
             <h2>
               Evaluation Overview
             </h2>
+
 
             <p>
               Track how frequently feature
@@ -218,15 +306,6 @@ function Analytics() {
 
           </div>
 
-
-          <button
-            className="back-dashboard-button"
-            onClick={() =>
-              navigate("/admin-dashboard")
-            }
-          >
-            ← Admin Dashboard
-          </button>
 
         </div>
 
@@ -242,6 +321,7 @@ function Analytics() {
             <span>
               {error}
             </span>
+
 
             <button
               onClick={loadAnalytics}
@@ -269,9 +349,29 @@ function Analytics() {
               Total Evaluations
             </span>
 
+
             <strong>
               {totalEvaluations}
             </strong>
+
+
+            <div className="analytics-bar">
+
+              <div
+                className="analytics-bar-fill evaluations-bar"
+                style={{
+                  width:
+                    totalEvaluations > 0
+                      ? `${Math.min(
+                          totalEvaluations,
+                          100
+                        )}%`
+                      : "0%"
+                }}
+              />
+
+            </div>
+
 
             <p>
               Flag evaluations recorded
@@ -280,26 +380,85 @@ function Analytics() {
           </div>
 
 
-          {/* TRACKED FLAGS */}
+          {/* TOTAL FLAGS */}
 
           <div className="analytics-stat-card">
 
             <span>
-              Tracked Flags
+              Total Flags
             </span>
 
+
             <strong>
-              {uniqueFlags}
+              {totalFlags}
             </strong>
 
+
+            <div className="analytics-bar">
+
+              <div
+                className="analytics-bar-fill flags-bar"
+                style={{
+                  width:
+                    totalFlags > 0
+                      ? `${Math.min(
+                          totalFlags * 20,
+                          100
+                        )}%`
+                      : "0%"
+                }}
+              />
+
+            </div>
+
+
             <p>
-              Flags with evaluation data
+              Feature flags configured
             </p>
 
           </div>
 
 
-          {/* MOST EVALUATED */}
+          {/* TOTAL ENVIRONMENTS */}
+
+          <div className="analytics-stat-card">
+
+            <span>
+              Environments
+            </span>
+
+
+            <strong>
+              {totalEnvironments}
+            </strong>
+
+
+            <div className="analytics-bar">
+
+              <div
+                className="analytics-bar-fill environments-bar"
+                style={{
+                  width:
+                    totalEnvironments > 0
+                      ? `${Math.min(
+                          totalEnvironments * 25,
+                          100
+                        )}%`
+                      : "0%"
+                }}
+              />
+
+            </div>
+
+
+            <p>
+              Environments configured
+            </p>
+
+          </div>
+
+
+          {/* MOST EVALUATED FLAG */}
 
           <div className="analytics-stat-card">
 
@@ -307,11 +466,35 @@ function Analytics() {
               Most Evaluated
             </span>
 
+
             <strong>
-              {mostEvaluatedFlag
-                ? mostEvaluatedFlag[0]
-                : "—"}
+              {mostEvaluatedFlagName}
             </strong>
+
+
+            <div className="analytics-bar">
+
+              <div
+                className="analytics-bar-fill most-evaluated-bar"
+                style={{
+                  width:
+                    mostEvaluatedFlag &&
+                    totalEvaluations > 0
+                      ? `${
+                          Math.min(
+                            (
+                              mostEvaluatedFlag[1] /
+                              totalEvaluations
+                            ) * 100,
+                            100
+                          )
+                        }%`
+                      : "0%"
+                }}
+              />
+
+            </div>
+
 
             <p>
               {mostEvaluatedFlag
@@ -326,6 +509,23 @@ function Analytics() {
 
 
         {/* =====================================
+            ANALYTICS CHARTS
+            ===================================== */}
+
+        <section className="analytics-chart-section">
+
+
+          <AnalyticsChart
+            analytics={analytics}
+            flags={flags}
+            environments={environments}
+          />
+
+
+        </section>
+
+
+        {/* =====================================
             ANALYTICS TABLE
             ===================================== */}
 
@@ -334,11 +534,13 @@ function Analytics() {
 
           <div className="analytics-section-header">
 
+
             <div>
 
               <h2>
                 Flag Evaluation Activity
               </h2>
+
 
               <p>
                 Evaluation activity recorded
@@ -347,6 +549,21 @@ function Analytics() {
 
             </div>
 
+
+            <div className="analytics-record-count">
+
+              {analytics.length}
+
+              {" "}
+
+              record
+              {analytics.length !== 1
+                ? "s"
+                : ""}
+
+            </div>
+
+
           </div>
 
 
@@ -354,18 +571,22 @@ function Analytics() {
 
             <div className="analytics-empty">
 
+
               <div className="analytics-empty-icon">
                 ◫
               </div>
+
 
               <h3>
                 No analytics data found
               </h3>
 
+
               <p>
                 No feature flag evaluations
                 have been recorded yet.
               </p>
+
 
             </div>
 
@@ -373,7 +594,9 @@ function Analytics() {
 
             <div className="analytics-table-wrapper">
 
+
               <table className="analytics-table">
+
 
                 <thead>
 
@@ -383,17 +606,21 @@ function Analytics() {
                       Feature Flag
                     </th>
 
+
                     <th>
                       Environment
                     </th>
+
 
                     <th>
                       Date
                     </th>
 
+
                     <th>
                       Hour
                     </th>
+
 
                     <th>
                       Evaluations
@@ -416,10 +643,11 @@ function Analytics() {
                         }
                       >
 
+
                         <td>
 
                           <strong>
-                            {item.flag_id}
+                            {item.flag_id || "—"}
                           </strong>
 
                         </td>
@@ -427,21 +655,32 @@ function Analytics() {
 
                         <td>
 
-                          {item.environment_id}
+                          <span className="analytics-environment">
+
+                            {item.environment_id || "—"}
+
+                          </span>
 
                         </td>
 
 
                         <td>
 
-                          {item.evaluation_date}
+                          {item.evaluation_date || "—"}
 
                         </td>
 
 
                         <td>
 
-                          {item.evaluation_hour}:00
+                          {item.evaluation_hour !==
+                          undefined &&
+                          item.evaluation_hour !==
+                          null
+                            ? `${String(
+                                item.evaluation_hour
+                              ).padStart(2, "0")}:00`
+                            : "—"}
 
                         </td>
 
@@ -458,6 +697,7 @@ function Analytics() {
 
                         </td>
 
+
                       </tr>
 
                     )
@@ -465,16 +705,20 @@ function Analytics() {
 
                 </tbody>
 
+
               </table>
+
 
             </div>
 
           )}
 
+
         </section>
 
 
       </main>
+
 
     </div>
 

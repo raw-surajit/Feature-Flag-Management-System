@@ -9,8 +9,34 @@ const api = axios.create({
   }
 });
 
+// Request Interceptor: Automatically attach the Bearer token to every request
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem("access_token");
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => {
+    return Promise.reject(error);
+  }
+);
+
 export const getEnvironments = () => {
   return api.get("/environments");
+};
+
+export const createEnvironment = (data) => {
+  return api.post("/environments", data);
+};
+
+export const updateEnvironment = (environmentId, data) => {
+  return api.put(`/environments/${environmentId}`, data);
+};
+
+export const deleteEnvironment = (environmentId) => {
+  return api.delete(`/environments/${environmentId}`);
 };
 
 export const getFlags = () => {
@@ -57,6 +83,8 @@ export const getAuditLogs = () => {
   return api.get("/audit-logs");
 };
 
+
+// Reverted to sending standard JSON, which matches your FastAPI backend
 export const loginAdmin = (data) => {
   return api.post("/auth/login", data);
 };

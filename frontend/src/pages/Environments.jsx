@@ -2,7 +2,10 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
-  getEnvironments
+  getEnvironments,
+  createEnvironment,
+  updateEnvironment,
+  deleteEnvironment
 } from "../services/api";
 
 import "./Environments.css";
@@ -14,6 +17,17 @@ function Environments() {
   const [environments, setEnvironments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingEnvironment, setEditingEnvironment] = useState(null);
+
+  const [formData, setFormData] = useState({
+    id: "",
+    name: "",
+    description: ""
+  });
+
+  const [saving, setSaving] = useState(false);
 
 
   /*
@@ -59,18 +73,204 @@ function Environments() {
 
 
   /*
-   * LOGOUT
+   * FORM HANDLING
    */
 
-  const handleLogout = () => {
+  const handleInputChange = (event) => {
 
-    localStorage.removeItem(
-      "isAuthenticated"
-    );
+    const { name, value } = event.target;
 
-    navigate("/login");
+    setFormData((previous) => ({
+      ...previous,
+      [name]: value
+    }));
 
   };
+
+
+  /*
+   * OPEN CREATE FORM
+   */
+
+  const handleCreateClick = () => {
+
+    setEditingEnvironment(null);
+
+    setFormData({
+      id: "",
+      name: "",
+      description: ""
+    });
+
+    setShowForm(true);
+
+    setError("");
+
+  };
+
+
+  /*
+   * OPEN EDIT FORM
+   */
+
+  const handleEditClick = (environment) => {
+
+    setEditingEnvironment(environment);
+
+    setFormData({
+      id: environment.id || "",
+      name: environment.name || "",
+      description: environment.description || ""
+    });
+
+    setShowForm(true);
+
+    setError("");
+
+  };
+
+
+  /*
+   * CLOSE FORM
+   */
+
+  const handleCancel = () => {
+
+    setShowForm(false);
+
+    setEditingEnvironment(null);
+
+    setFormData({
+      id: "",
+      name: "",
+      description: ""
+    });
+
+  };
+
+
+  /*
+   * CREATE / UPDATE
+   */
+
+  const handleSubmit = async (event) => {
+
+    event.preventDefault();
+
+    if (!formData.id.trim()) {
+
+      setError("Environment ID is required.");
+
+      return;
+
+    }
+
+    if (!formData.name.trim()) {
+
+      setError("Environment name is required.");
+
+      return;
+
+    }
+
+
+    try {
+
+      setSaving(true);
+      setError("");
+
+
+      if (editingEnvironment) {
+
+        await updateEnvironment(
+          editingEnvironment.id,
+          {
+            name: formData.name,
+            description:
+              formData.description || null
+          }
+        );
+
+      } else {
+
+        await createEnvironment({
+          id: formData.id,
+          name: formData.name,
+          description:
+            formData.description || null
+        });
+
+      }
+
+
+      await loadEnvironments();
+
+      handleCancel();
+
+    } catch (error) {
+
+      console.error(
+        "Failed to save environment:",
+        error
+      );
+
+      const message =
+        error?.response?.data?.detail ||
+        "Unable to save environment.";
+
+      setError(message);
+
+    } finally {
+
+      setSaving(false);
+
+    }
+
+  };
+
+
+  /*
+   * DELETE ENVIRONMENT
+   */
+
+  const handleDeleteClick = async (environment) => {
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete the environment "${environment.name}"?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+
+    try {
+
+      setError("");
+
+      await deleteEnvironment(
+        environment.id
+      );
+
+      await loadEnvironments();
+
+    } catch (error) {
+
+      console.error(
+        "Failed to delete environment:",
+        error
+      );
+
+      const message =
+        error?.response?.data?.detail ||
+        "Unable to delete environment.";
+
+      setError(message);
+
+    }
+
+  };
+
 
 
   /*
@@ -101,28 +301,42 @@ function Environments() {
 
         <div className="environments-header-left">
 
-          <div className="environments-label">
-            ADMIN CONSOLE
-          </div>
+  <div className="environments-label">
+    ADMIN CONSOLE
+  </div>
 
-          <h1>
-            Environments
-          </h1>
+  <h1>
+    Environments
+  </h1>
 
-          <p>
-            Manage the environments used to
-            control feature flag releases.
-          </p>
+  <p>
+    Manage the environments used to
+    control feature flag releases.
+  </p>
 
-        </div>
+</div>
 
 
-        <button
-          className="environments-logout"
-          onClick={handleLogout}
-        >
-          Logout
-        </button>
+<div className="environment-toolbar-actions">
+
+  <button
+    className="create-environment-button"
+    onClick={handleCreateClick}
+  >
+    + New Environment
+  </button>
+
+
+  <button
+    className="back-dashboard-button"
+    onClick={() =>
+      navigate("/admin-dashboard")
+    }
+  >
+    ← Admin Dashboard
+  </button>
+
+</div>
 
       </header>
 
@@ -164,14 +378,6 @@ function Environments() {
           </div>
 
 
-          <button
-            className="back-dashboard-button"
-            onClick={() =>
-              navigate("/admin-dashboard")
-            }
-          >
-            ← Admin Dashboard
-          </button>
 
         </div>
 
@@ -184,15 +390,154 @@ function Environments() {
 
           <div className="environment-error">
 
-            {error}
+            <span>
+              {error}
+            </span>
 
             <button
-              onClick={loadEnvironments}
+              onClick={() => setError("")}
             >
-              Retry
+              ×
             </button>
 
           </div>
+
+        )}
+
+
+        {/* =====================================
+            CREATE / EDIT FORM
+            ===================================== */}
+
+        {showForm && (
+
+          <section className="environment-form-card">
+
+            <div className="environment-form-header">
+
+              <div>
+
+                <h2>
+                  {editingEnvironment
+                    ? "Edit Environment"
+                    : "Create New Environment"}
+                </h2>
+
+                <p>
+                  {editingEnvironment
+                    ? "Update the environment details."
+                    : "Add a new environment to your feature flag system."}
+                </p>
+
+              </div>
+
+            </div>
+
+
+            <form
+              className="environment-form"
+              onSubmit={handleSubmit}
+            >
+
+
+              {/* ID */}
+
+              <div className="environment-form-group">
+
+                <label htmlFor="environment-id">
+                  Environment ID
+                </label>
+
+                <input
+                  id="environment-id"
+                  name="id"
+                  type="text"
+                  value={formData.id}
+                  onChange={handleInputChange}
+                  placeholder="e.g. staging"
+                  disabled={Boolean(editingEnvironment)}
+                />
+
+                {!editingEnvironment && (
+                  <small>
+                    Use a unique ID such as dev, staging or production.
+                  </small>
+                )}
+
+              </div>
+
+
+              {/* NAME */}
+
+              <div className="environment-form-group">
+
+                <label htmlFor="environment-name">
+                  Environment Name
+                </label>
+
+                <input
+                  id="environment-name"
+                  name="name"
+                  type="text"
+                  value={formData.name}
+                  onChange={handleInputChange}
+                  placeholder="e.g. Staging"
+                />
+
+              </div>
+
+
+              {/* DESCRIPTION */}
+
+              <div className="environment-form-group">
+
+                <label htmlFor="environment-description">
+                  Description
+                </label>
+
+                <textarea
+                  id="environment-description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleInputChange}
+                  placeholder="Describe this environment..."
+                  rows="4"
+                />
+
+              </div>
+
+
+              {/* ACTIONS */}
+
+              <div className="environment-form-actions">
+
+                <button
+                  type="button"
+                  className="environment-cancel-button"
+                  onClick={handleCancel}
+                  disabled={saving}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="environment-save-button"
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingEnvironment
+                      ? "Update Environment"
+                      : "Create Environment"}
+                </button>
+
+              </div>
+
+
+            </form>
+
+          </section>
 
         )}
 
@@ -220,6 +565,13 @@ function Environments() {
                 No environments have been
                 configured yet.
               </p>
+
+              <button
+                className="create-environment-button empty-create-button"
+                onClick={handleCreateClick}
+              >
+                + Create Environment
+              </button>
 
             </div>
 
@@ -279,6 +631,32 @@ function Environments() {
                       "No description provided."}
 
                   </p>
+
+
+                  {/* CARD ACTIONS */}
+
+                  <div className="environment-actions">
+
+                    <button
+                      className="environment-edit-button"
+                      onClick={() =>
+                        handleEditClick(environment)
+                      }
+                    >
+                      Edit
+                    </button>
+
+
+                    <button
+                      className="environment-delete-button"
+                      onClick={() =>
+                        handleDeleteClick(environment)
+                      }
+                    >
+                      Delete
+                    </button>
+
+                  </div>
 
 
                 </article>

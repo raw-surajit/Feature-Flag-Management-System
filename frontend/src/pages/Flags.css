@@ -163,3 +163,392 @@
   }
 
 }
+
+/* =========================================
+   FLAG ACTIONS
+   ========================================= */
+
+.flag-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  white-space: nowrap;
+
+}
+
+
+/* =========================================
+   EDIT BUTTON
+   ========================================= */
+
+.edit-flag-button {
+
+  padding: 7px 12px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.edit-flag-button:hover {
+
+  background: var(--bg-card);
+
+  color: var(--accent);
+
+  border-color: var(--accent);
+
+}
+
+
+/* =========================================
+   DELETE BUTTON
+   ========================================= */
+
+.delete-flag-button {
+
+  padding: 7px 12px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: #ef4444;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.delete-flag-button:hover {
+
+  background: rgba(239, 68, 68, 0.08);
+
+  border-color: #ef4444;
+
+}
+
+
+/* =========================================
+   NEW FLAG BUTTON
+   ========================================= */
+
+.new-flag-button {
+
+  padding: 10px 16px;
+
+  border: 1px solid var(--accent);
+
+  border-radius: 8px;
+
+  background: var(--accent);
+
+  color: white;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.new-flag-button:hover {
+
+  opacity: 0.9;
+
+}
+
+
+/* =========================================
+   FLAG FORM
+   ========================================= */
+
+.flag-form {
+
+  margin-bottom: 24px;
+
+  padding: 24px;
+
+  border: 1px solid var(--border-card);
+
+  border-radius: 12px;
+
+  background: var(--bg-card);
+
+}
+
+.flag-form h2 {
+
+  margin: 0 0 20px;
+
+  color: var(--text-primary);
+
+  font-size: 20px;
+
+}
+
+.flag-form-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, 1fr);
+
+  gap: 18px;
+
+}
+
+.flag-form-group {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 7px;
+
+}
+
+.flag-form-group label {
+
+  color: var(--text-secondary);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+}
+
+.flag-form-group input,
+
+.flag-form-group select,
+
+.flag-form-group textarea {
+
+  width: 100%;
+
+  padding: 10px 12px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 7px;
+
+  outline: none;
+
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+  font-size: 13px;
+
+}
+
+.flag-form-group textarea {
+
+  min-height: 80px;
+
+  resize: vertical;
+
+}
+
+.flag-form-group input:focus,
+
+.flag-form-group select:focus,
+
+.flag-form-group textarea:focus {
+
+  border-color: var(--accent);
+
+}
+
+
+/* =========================================
+   FORM ACTIONS
+   ========================================= */
+
+.flag-form-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+  margin-top: 20px;
+
+}
+
+.save-flag-button {
+
+  padding: 10px 18px;
+
+  border: 1px solid var(--accent);
+
+  border-radius: 8px;
+
+  background: var(--accent);
+
+  color: white;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+}
+
+.cancel-flag-button {
+
+  padding: 10px 18px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+}
+
+.cancel-flag-button:hover {
+
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+}
+
+
+/* =========================================
+   RESPONSIVE FORM
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .flag-form-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+  .flag-actions {
+
+    flex-wrap: wrap;
+
+  }
+
+}
+
+/* =========================================
+   HEADER ACTIONS
+   ========================================= */
+
+.flags-header-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 10px;
+
+}
+
+
+/* =========================================
+   ENABLED CONTROL
+   ========================================= */
+
+.flag-enabled-control {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  cursor: pointer;
+
+}
+
+.flag-enabled-control input {
+
+  width: 16px;
+
+  height: 16px;
+
+  accent-color: var(--accent);
+
+  cursor: pointer;
+
+}
+
+
+/* =========================================
+   DISABLED BUTTON
+   ========================================= */
+
+.save-flag-button:disabled,
+.cancel-flag-button:disabled {
+
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+}
+
+
+/* =========================================
+   RESPONSIVE HEADER ACTIONS
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .flags-header-actions {
+
+    width: 100%;
+
+    flex-direction: column;
+
+    align-items: stretch;
+
+  }
+
+}

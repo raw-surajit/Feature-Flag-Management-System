@@ -1,14 +1,47 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
 import {
   getEnvironments,
   getFlags,
   getAnalytics,
-  getAuditLogs
+  getAuditLogs,
+  getTargetingRules
 } from "../services/api";
 
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend
+} from "recharts";
+
 import "./AdminDashboard.css";
+
+
+/* =========================================
+   CHART COLORS
+   ========================================= */
+
+const CHART_COLORS = {
+  blue: "#3b82f6",
+  purple: "#8b5cf6",
+  green: "#10b981",
+  orange: "#f59e0b",
+  pink: "#ec4899",
+  cyan: "#06b6d4",
+  red: "#ef4444"
+};
+
 
 function AdminDashboard() {
 
@@ -18,9 +51,14 @@ function AdminDashboard() {
   const [environments, setEnvironments] = useState([]);
   const [analytics, setAnalytics] = useState([]);
   const [auditLogs, setAuditLogs] = useState([]);
+  const [targetingRules, setTargetingRules] = useState([]);
 
   const [loading, setLoading] = useState(true);
 
+
+  /* =========================================
+     LOAD DASHBOARD DATA
+     ========================================= */
 
   useEffect(() => {
 
@@ -39,27 +77,35 @@ function AdminDashboard() {
         flagsResponse,
         environmentsResponse,
         analyticsResponse,
-        auditResponse
+        auditResponse,
+        targetingRulesResponse
       ] = await Promise.all([
         getFlags(),
         getEnvironments(),
         getAnalytics(),
-        getAuditLogs()
+        getAuditLogs(),
+        getTargetingRules()
       ]);
 
 
-      setFlags(flagsResponse.data);
+      setFlags(
+        flagsResponse.data || []
+      );
 
       setEnvironments(
-        environmentsResponse.data
+        environmentsResponse.data || []
       );
 
       setAnalytics(
-        analyticsResponse.data
+        analyticsResponse.data || []
       );
 
       setAuditLogs(
-        auditResponse.data
+        auditResponse.data || []
+      );
+
+      setTargetingRules(
+        targetingRulesResponse.data || []
       );
 
 
@@ -79,6 +125,10 @@ function AdminDashboard() {
   };
 
 
+  /* =========================================
+     LOGOUT
+     ========================================= */
+
   const handleLogout = () => {
 
     localStorage.removeItem(
@@ -89,6 +139,188 @@ function AdminDashboard() {
 
   };
 
+
+  /* =========================================
+     TOTAL EVALUATIONS
+     ========================================= */
+
+  const totalEvaluations = useMemo(() => {
+
+    return analytics.reduce(
+      (total, item) =>
+        total +
+        Number(item.evaluation_count || 0),
+      0
+    );
+
+  }, [analytics]);
+
+
+  /* =========================================
+     FLAG STATUS DATA
+     ========================================= */
+
+  const flagStatusData = useMemo(() => {
+
+    const enabled = flags.filter(
+      flag => flag.enabled === true
+    ).length;
+
+    const disabled =
+      flags.length - enabled;
+
+    return [
+      {
+        name: "Enabled",
+        value: enabled
+      },
+      {
+        name: "Disabled",
+        value: disabled
+      }
+    ];
+
+  }, [flags]);
+
+
+  /* =========================================
+     EVALUATIONS BY ENVIRONMENT
+     ========================================= */
+
+  const environmentEvaluationData = useMemo(() => {
+
+    return environments.map(environment => {
+
+      const count = analytics
+        .filter(
+          item =>
+            item.environment_id === environment.id
+        )
+        .reduce(
+          (total, item) =>
+            total +
+            Number(item.evaluation_count || 0),
+          0
+        );
+
+      return {
+        name: environment.name || environment.id,
+        evaluations: count
+      };
+
+    });
+
+  }, [environments, analytics]);
+
+
+  /* =========================================
+     AUDIT ACTIVITY DATA
+     ========================================= */
+
+  const auditActivityData = useMemo(() => {
+
+    const actionCounts = {};
+
+    auditLogs.forEach(log => {
+
+      const action =
+        log.action || "unknown";
+
+      actionCounts[action] =
+        (actionCounts[action] || 0) + 1;
+
+    });
+
+
+    return Object.entries(
+      actionCounts
+    ).map(
+      ([action, count]) => ({
+        action,
+        count
+      })
+    );
+
+  }, [auditLogs]);
+
+
+  /* =========================================
+     TARGETING RULE DATA
+     ========================================= */
+
+  const targetingRuleData = useMemo(() => {
+
+    const ruleCounts = {};
+
+    targetingRules.forEach(rule => {
+
+      const type =
+        rule.rule_type || "unknown";
+
+      ruleCounts[type] =
+        (ruleCounts[type] || 0) + 1;
+
+    });
+
+
+    return Object.entries(
+      ruleCounts
+    ).map(
+      ([type, count]) => ({
+        name: type,
+        value: count
+      })
+    );
+
+  }, [targetingRules]);
+
+
+  /* =========================================
+     ANALYTICS TREND DATA
+     ========================================= */
+
+  const analyticsTrendData = useMemo(() => {
+
+    return [...analytics]
+      .sort((a, b) => {
+
+        if (
+          a.evaluation_date !==
+          b.evaluation_date
+        ) {
+          return String(
+            a.evaluation_date
+          ).localeCompare(
+            String(b.evaluation_date)
+          );
+        }
+
+        return (
+          Number(a.evaluation_hour || 0) -
+          Number(b.evaluation_hour || 0)
+        );
+
+      })
+      .map(item => ({
+
+        hour:
+          `${item.evaluation_date} ${String(
+            item.evaluation_hour ?? 0
+          ).padStart(2, "0")}:00`,
+
+        evaluations:
+          Number(
+            item.evaluation_count || 0
+          )
+
+      }));
+
+  }, [analytics]);
+
+
+  /* =========================================
+     LOADING
+     ========================================= */
 
   if (loading) {
 
@@ -101,16 +333,25 @@ function AdminDashboard() {
   }
 
 
+  /* =========================================
+     DASHBOARD
+     ========================================= */
+
   return (
 
     <div className="admin-dashboard">
 
 
-      {/* HEADER */}
+      {/* =========================================
+          HEADER
+          ========================================= */}
 
       <header className="admin-dashboard-header">
 
-        <div>
+
+        {/* HEADER TITLE */}
+
+        <div className="admin-dashboard-heading">
 
           <div className="admin-dashboard-label">
             ADMIN CONSOLE
@@ -128,6 +369,83 @@ function AdminDashboard() {
         </div>
 
 
+        {/* =========================================
+            CENTER QUICK NAVIGATION
+            ========================================= */}
+
+        <nav className="admin-header-navigation">
+
+
+          <button
+            className="admin-header-link"
+            onClick={() =>
+              navigate("/flags")
+            }
+          >
+            Flags
+          </button>
+
+
+          <button
+            className="admin-header-link"
+            onClick={() =>
+              navigate("/environments")
+            }
+          >
+            Environments
+          </button>
+
+
+          <button
+            className="admin-header-link"
+            onClick={() =>
+              navigate("/targeting-rules")
+            }
+          >
+            Targeting Rules
+          </button>
+
+
+          <button
+            className="admin-header-link"
+            onClick={() =>
+              navigate("/analytics")
+            }
+          >
+            Analytics
+          </button>
+
+
+          <button
+            className="admin-header-link"
+            onClick={() =>
+              navigate("/audit-logs")
+            }
+          >
+            Audit Logs
+          </button>
+
+
+          <button
+            className="admin-header-link"
+            onClick={() =>
+              window.open(
+                "http://127.0.0.1:8000/docs",
+                "_blank"
+              )
+            }
+          >
+            Swagger UI
+          </button>
+
+
+        </nav>
+
+
+        {/* =========================================
+            LOGOUT
+            ========================================= */}
+
         <button
           className="admin-logout-button"
           onClick={handleLogout}
@@ -135,19 +453,38 @@ function AdminDashboard() {
           Logout
         </button>
 
+
       </header>
 
 
-      {/* STATISTICS */}
+      {/* =========================================
+          STATISTICS
+          ========================================= */}
 
       <section className="admin-stat-grid">
 
+
+        {/* TOTAL FLAGS */}
 
         <div className="admin-stat-card">
 
           <span>
             Total Flags
           </span>
+
+          <div className="admin-stat-chart">
+
+            <div
+              className="admin-stat-bar admin-stat-bar-blue"
+              style={{
+                width: `${Math.min(
+                  flags.length * 10,
+                  100
+                )}%`
+              }}
+            />
+
+          </div>
 
           <strong>
             {flags.length}
@@ -160,11 +497,27 @@ function AdminDashboard() {
         </div>
 
 
+        {/* ENVIRONMENTS */}
+
         <div className="admin-stat-card">
 
           <span>
             Environments
           </span>
+
+          <div className="admin-stat-chart">
+
+            <div
+              className="admin-stat-bar admin-stat-bar-purple"
+              style={{
+                width: `${Math.min(
+                  environments.length * 25,
+                  100
+                )}%`
+              }}
+            />
+
+          </div>
 
           <strong>
             {environments.length}
@@ -177,19 +530,30 @@ function AdminDashboard() {
         </div>
 
 
+        {/* EVALUATIONS */}
+
         <div className="admin-stat-card">
 
           <span>
             Evaluations
           </span>
 
+          <div className="admin-stat-chart">
+
+            <div
+              className="admin-stat-bar admin-stat-bar-green"
+              style={{
+                width: `${Math.min(
+                  totalEvaluations * 2,
+                  100
+                )}%`
+              }}
+            />
+
+          </div>
+
           <strong>
-            {analytics.reduce(
-              (total, item) =>
-                total +
-                (item.evaluation_count || 0),
-              0
-            )}
+            {totalEvaluations}
           </strong>
 
           <p>
@@ -199,11 +563,27 @@ function AdminDashboard() {
         </div>
 
 
+        {/* AUDIT EVENTS */}
+
         <div className="admin-stat-card">
 
           <span>
             Audit Events
           </span>
+
+          <div className="admin-stat-chart">
+
+            <div
+              className="admin-stat-bar admin-stat-bar-orange"
+              style={{
+                width: `${Math.min(
+                  auditLogs.length * 10,
+                  100
+                )}%`
+              }}
+            />
+
+          </div>
 
           <strong>
             {auditLogs.length}
@@ -215,24 +595,28 @@ function AdminDashboard() {
 
         </div>
 
+
       </section>
 
 
-      {/* QUICK ACCESS */}
+      {/* =========================================
+          SYSTEM OVERVIEW
+          ========================================= */}
 
       <section className="admin-dashboard-section">
+
 
         <div className="admin-section-header">
 
           <div>
 
             <h2>
-              Quick Access
+              System Overview
             </h2>
 
             <p>
-              Manage different parts of the
-              feature flag system.
+              A visual summary of the current
+              feature flag system state.
             </p>
 
           </div>
@@ -240,121 +624,474 @@ function AdminDashboard() {
         </div>
 
 
-        <div className="admin-quick-grid">
+        {/* =========================================
+            PRIMARY CHARTS
+            ========================================= */}
+
+        <div className="admin-chart-grid">
 
 
-          <button
-            onClick={() => navigate("/flags")}
-            className="admin-quick-card"
-          >
+          {/* FLAG STATUS */}
 
-            <div className="admin-quick-icon">
-              ⚑
-            </div>
+          <div className="admin-chart-card">
 
-            <div>
+            <div className="admin-chart-header">
 
-              <h3>
-                Feature Flags
-              </h3>
+              <div>
 
-              <p>
-                Create, update and manage
-                feature flags.
-              </p>
+                <h3>
+                  Flag Status
+                </h3>
 
-            </div>
+                <p>
+                  Enabled and disabled feature flags.
+                </p>
 
-          </button>
+              </div>
 
-
-          <button
-            onClick={() => navigate("/environments")}
-            className="admin-quick-card"
-          >
-
-            <div className="admin-quick-icon">
-              ◉
-            </div>
-
-            <div>
-
-              <h3>
-                Environments
-              </h3>
-
-              <p>
-                Manage development,
-                staging and production.
-              </p>
+              <span className="admin-chart-icon admin-chart-icon-blue">
+                ⚑
+              </span>
 
             </div>
 
-          </button>
 
+            <div className="admin-pie-container">
 
-          <button
-            onClick={() => navigate("/analytics")}
-            className="admin-quick-card"
-          >
+              <ResponsiveContainer
+                width="100%"
+                height={280}
+              >
 
-            <div className="admin-quick-icon">
-              ◫
-            </div>
+                <PieChart>
 
-            <div>
+                  <Pie
+                    data={flagStatusData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={70}
+                    outerRadius={105}
+                    paddingAngle={4}
+                  >
 
-              <h3>
-                Analytics
-              </h3>
+                    <Cell
+                      fill={
+                        CHART_COLORS.green
+                      }
+                    />
 
-              <p>
-                Monitor feature flag
-                evaluation activity.
-              </p>
+                    <Cell
+                      fill={
+                        CHART_COLORS.red
+                      }
+                    />
 
-            </div>
+                  </Pie>
 
-          </button>
+                  <Tooltip />
 
+                  <Legend />
 
-          <button
-            onClick={() => navigate("/audit-logs")}
-            className="admin-quick-card"
-          >
+                </PieChart>
 
-            <div className="admin-quick-icon">
-              ◷
-            </div>
-
-            <div>
-
-              <h3>
-                Audit Logs
-              </h3>
-
-              <p>
-                Review system changes
-                and activity history.
-              </p>
+              </ResponsiveContainer>
 
             </div>
 
-          </button>
+          </div>
+
+
+          {/* EVALUATIONS BY ENVIRONMENT */}
+
+          <div className="admin-chart-card">
+
+            <div className="admin-chart-header">
+
+              <div>
+
+                <h3>
+                  Evaluations by Environment
+                </h3>
+
+                <p>
+                  Flag evaluation activity across
+                  environments.
+                </p>
+
+              </div>
+
+              <span className="admin-chart-icon admin-chart-icon-green">
+                ◫
+              </span>
+
+            </div>
+
+
+            <div className="admin-chart-container">
+
+              <ResponsiveContainer
+                width="100%"
+                height={280}
+              >
+
+                <BarChart
+                  data={
+                    environmentEvaluationData
+                  }
+                >
+
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--border-card)"
+                  />
+
+                  <XAxis
+                    dataKey="name"
+                    stroke="var(--text-muted)"
+                    tick={{
+                      fontSize: 11
+                    }}
+                  />
+
+                  <YAxis
+                    stroke="var(--text-muted)"
+                    tick={{
+                      fontSize: 11
+                    }}
+                  />
+
+                  <Tooltip />
+
+                  <Bar
+                    dataKey="evaluations"
+                    name="Evaluations"
+                    fill={
+                      CHART_COLORS.green
+                    }
+                    radius={[
+                      6,
+                      6,
+                      0,
+                      0
+                    ]}
+                  />
+
+                </BarChart>
+
+              </ResponsiveContainer>
+
+            </div>
+
+          </div>
 
 
         </div>
 
+
+        {/* =========================================
+            SECONDARY CHARTS
+            ========================================= */}
+
+        <div className="admin-chart-grid admin-chart-grid-secondary">
+
+
+          {/* AUDIT ACTIVITY */}
+
+          <div className="admin-chart-card">
+
+            <div className="admin-chart-header">
+
+              <div>
+
+                <h3>
+                  Audit Activity
+                </h3>
+
+                <p>
+                  Recorded changes by action type.
+                </p>
+
+              </div>
+
+              <span className="admin-chart-icon admin-chart-icon-orange">
+                ◷
+              </span>
+
+            </div>
+
+
+            <div className="admin-chart-container">
+
+              <ResponsiveContainer
+                width="100%"
+                height={280}
+              >
+
+                <BarChart
+                  data={
+                    auditActivityData
+                  }
+                  layout="vertical"
+                  margin={{
+                    left: 15,
+                    right: 15
+                  }}
+                >
+
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--border-card)"
+                  />
+
+                  <XAxis
+                    type="number"
+                    stroke="var(--text-muted)"
+                    allowDecimals={false}
+                  />
+
+                  <YAxis
+                    type="category"
+                    dataKey="action"
+                    stroke="var(--text-muted)"
+                    width={125}
+                    tick={{
+                      fontSize: 10
+                    }}
+                  />
+
+                  <Tooltip />
+
+                  <Bar
+                    dataKey="count"
+                    name="Events"
+                    fill={
+                      CHART_COLORS.orange
+                    }
+                    radius={[
+                      0,
+                      6,
+                      6,
+                      0
+                    ]}
+                  />
+
+                </BarChart>
+
+              </ResponsiveContainer>
+
+            </div>
+
+          </div>
+
+
+          {/* TARGETING RULES */}
+
+          <div className="admin-chart-card">
+
+            <div className="admin-chart-header">
+
+              <div>
+
+                <h3>
+                  Targeting Rules
+                </h3>
+
+                <p>
+                  Distribution of configured
+                  targeting strategies.
+                </p>
+
+              </div>
+
+              <span className="admin-chart-icon admin-chart-icon-purple">
+                ◈
+              </span>
+
+            </div>
+
+
+            <div className="admin-pie-container">
+
+              <ResponsiveContainer
+                width="100%"
+                height={280}
+              >
+
+                <PieChart>
+
+                  <Pie
+                    data={
+                      targetingRuleData
+                    }
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={65}
+                    outerRadius={105}
+                    paddingAngle={3}
+                  >
+
+                    {targetingRuleData.map(
+                      (entry, index) => {
+
+                        const colors = [
+                          CHART_COLORS.blue,
+                          CHART_COLORS.purple,
+                          CHART_COLORS.pink,
+                          CHART_COLORS.cyan,
+                          CHART_COLORS.orange
+                        ];
+
+                        return (
+                          <Cell
+                            key={
+                              `rule-cell-${index}`
+                            }
+                            fill={
+                              colors[
+                                index %
+                                colors.length
+                              ]
+                            }
+                          />
+                        );
+
+                      }
+                    )}
+
+                  </Pie>
+
+                  <Tooltip />
+
+                  <Legend />
+
+                </PieChart>
+
+              </ResponsiveContainer>
+
+            </div>
+
+          </div>
+
+
+        </div>
+
+
+        {/* =========================================
+            EVALUATION TREND
+            ========================================= */}
+
+        <div className="admin-chart-card admin-trend-card">
+
+          <div className="admin-chart-header">
+
+            <div>
+
+              <h3>
+                Evaluation Activity
+              </h3>
+
+              <p>
+                Hourly flag evaluation activity
+                currently recorded by the system.
+              </p>
+
+            </div>
+
+            <span className="admin-chart-icon admin-chart-icon-cyan">
+              ↗
+            </span>
+
+          </div>
+
+
+          <div className="admin-chart-container">
+
+            <ResponsiveContainer
+              width="100%"
+              height={300}
+            >
+
+              <LineChart
+                data={analyticsTrendData}
+                margin={{
+                  top: 10,
+                  right: 20,
+                  left: 5,
+                  bottom: 5
+                }}
+              >
+
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  stroke="var(--border-card)"
+                />
+
+                <XAxis
+                  dataKey="hour"
+                  stroke="var(--text-muted)"
+                  tick={{
+                    fontSize: 10
+                  }}
+                />
+
+                <YAxis
+                  stroke="var(--text-muted)"
+                  allowDecimals={false}
+                  tick={{
+                    fontSize: 10
+                  }}
+                />
+
+                <Tooltip />
+
+                <Line
+                  type="monotone"
+                  dataKey="evaluations"
+                  name="Evaluations"
+                  stroke={
+                    CHART_COLORS.cyan
+                  }
+                  strokeWidth={3}
+                  dot={{
+                    r: 4,
+                    fill:
+                      CHART_COLORS.cyan
+                  }}
+                  activeDot={{
+                    r: 6
+                  }}
+                />
+
+              </LineChart>
+
+            </ResponsiveContainer>
+
+          </div>
+
+        </div>
+
+
       </section>
 
 
-      {/* SYSTEM SUMMARY */}
+      {/* =========================================
+          SYSTEM HEALTH SUMMARY
+          ========================================= */}
 
       <section className="admin-dashboard-section">
+
 
         <div className="admin-summary-card">
 
           <div>
+
+            <div className="admin-summary-label">
+              SYSTEM STATUS
+            </div>
 
             <h2>
               Feature Flag Management System
@@ -368,6 +1105,7 @@ function AdminDashboard() {
 
           </div>
 
+
           <div className="admin-system-status">
 
             <span className="status-dot">
@@ -378,7 +1116,9 @@ function AdminDashboard() {
 
           </div>
 
+
         </div>
+
 
       </section>
 
@@ -388,5 +1128,6 @@ function AdminDashboard() {
   );
 
 }
+
 
 export default AdminDashboard;

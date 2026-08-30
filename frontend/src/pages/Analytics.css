@@ -1,3 +1,7 @@
+/* =========================================
+   ANALYTICS PAGE
+   ========================================= */
+
 .analytics-page {
 
   min-height: 100vh;
@@ -25,11 +29,19 @@
 
   justify-content: space-between;
 
-  border-bottom: 1px solid var(--border-light);
+  gap: 30px;
+
+  box-sizing: border-box;
+
+  border-bottom:
+    1px solid var(--border-light);
 
 }
 
+
 .analytics-label {
+
+  margin-bottom: 8px;
 
   color: var(--accent);
 
@@ -41,15 +53,19 @@
 
 }
 
+
 .analytics-header h1 {
 
-  margin: 8px 0;
-
-  font-size: 32px;
+  margin: 0 0 8px;
 
   color: var(--text-primary);
 
+  font-size: 32px;
+
+  line-height: 1.2;
+
 }
+
 
 .analytics-header p {
 
@@ -63,20 +79,24 @@
 
 
 /* =========================================
-   LOGOUT
+   BACK TO DASHBOARD BUTTON
    ========================================= */
 
-.analytics-logout {
+.back-dashboard-button {
 
-  padding: 10px 18px;
+  flex-shrink: 0;
+
+  padding: 10px 16px;
 
   border: 1px solid var(--border-light);
 
   border-radius: 8px;
 
-  background: transparent;
+  background: var(--bg-card);
 
   color: var(--text-secondary);
+
+  font-family: inherit;
 
   font-size: 13px;
 
@@ -84,30 +104,41 @@
 
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 
 }
 
-.analytics-logout:hover {
 
-  background: var(--bg-card);
+.back-dashboard-button:hover {
 
   color: var(--text-primary);
+
+  border-color: var(--text-muted);
+
+  background: var(--bg-body);
+
+  transform: translateX(-2px);
 
 }
 
 
 /* =========================================
-   CONTENT
+   MAIN CONTENT
    ========================================= */
 
 .analytics-content {
 
-  max-width: 1200px;
+  max-width: 1400px;
 
   margin: 0 auto;
 
-  padding: 45px 32px;
+  padding: 45px 40px;
+
+  box-sizing: border-box;
 
 }
 
@@ -128,15 +159,17 @@
 
 }
 
+
 .analytics-toolbar h2 {
 
   margin: 0 0 6px;
 
-  font-size: 22px;
-
   color: var(--text-primary);
 
+  font-size: 22px;
+
 }
+
 
 .analytics-toolbar p {
 
@@ -150,42 +183,74 @@
 
 
 /* =========================================
-   BACK BUTTON
+   ERROR
    ========================================= */
 
-.back-dashboard-button {
+.analytics-error {
 
-  padding: 10px 16px;
+  display: flex;
 
-  border: 1px solid var(--border-light);
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-bottom: 25px;
+
+  padding: 13px 16px;
+
+  border:
+    1px solid
+    rgba(239, 68, 68, 0.25);
 
   border-radius: 8px;
 
-  background: var(--bg-card);
+  background:
+    rgba(239, 68, 68, 0.08);
 
-  color: var(--text-secondary);
+  color: #ef4444;
 
   font-size: 13px;
+
+}
+
+
+.analytics-error button {
+
+  padding: 7px 12px;
+
+  border:
+    1px solid
+    rgba(239, 68, 68, 0.30);
+
+  border-radius: 6px;
+
+  background: transparent;
+
+  color: #ef4444;
+
+  font-family: inherit;
+
+  font-size: 12px;
 
   font-weight: 600;
 
   cursor: pointer;
 
-  transition: 0.2s ease;
-
 }
 
-.back-dashboard-button:hover {
 
-  color: var(--text-primary);
+.analytics-error button:hover {
 
-  border-color: var(--text-muted);
+  background:
+    rgba(239, 68, 68, 0.08);
 
 }
 
 
 /* =========================================
-   STATISTICS
+   STATISTICS GRID
    ========================================= */
 
 .analytics-stat-grid {
@@ -193,7 +258,7 @@
   display: grid;
 
   grid-template-columns:
-    repeat(3, 1fr);
+    repeat(4, minmax(0, 1fr));
 
   gap: 20px;
 
@@ -201,21 +266,34 @@
 
 }
 
+
+/* =========================================
+   STATISTIC CARD
+   ========================================= */
+
 .analytics-stat-card {
+
+  min-width: 0;
 
   padding: 24px;
 
   background: var(--bg-card);
 
-  border: 1px solid var(--border-card);
+  border:
+    1px solid
+    var(--border-card);
 
   border-radius: 12px;
 
+  box-sizing: border-box;
+
   transition:
     transform 0.2s ease,
-    border-color 0.2s ease;
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 
 }
+
 
 .analytics-stat-card:hover {
 
@@ -225,7 +303,12 @@
 
 }
 
-.analytics-stat-card span {
+
+/* =========================================
+   STATISTIC LABEL
+   ========================================= */
+
+.analytics-stat-card > span {
 
   display: block;
 
@@ -237,27 +320,115 @@
 
 }
 
-.analytics-stat-card strong {
+
+/* =========================================
+   STATISTIC VALUE
+   ========================================= */
+
+.analytics-stat-card > strong {
 
   display: block;
 
   margin-bottom: 8px;
 
+  overflow-wrap: anywhere;
+
   color: var(--text-primary);
 
-  font-size: 28px;
+  font-size: 27px;
 
-  word-break: break-word;
+  line-height: 1.2;
 
 }
 
-.analytics-stat-card p {
+
+/* =========================================
+   STATISTIC DESCRIPTION
+   ========================================= */
+
+.analytics-stat-card > p {
 
   margin: 0;
 
   color: var(--text-muted);
 
   font-size: 12px;
+
+  line-height: 1.5;
+
+}
+
+
+/* =========================================
+   STATISTIC PROGRESS BAR
+   ========================================= */
+
+.analytics-bar {
+
+  width: 100%;
+
+  height: 8px;
+
+  margin: 15px 0 12px;
+
+  overflow: hidden;
+
+  border-radius: 10px;
+
+  background: var(--icon-bg);
+
+}
+
+
+.analytics-bar-fill {
+
+  height: 100%;
+
+  border-radius: 10px;
+
+  transition:
+    width 0.4s ease;
+
+}
+
+
+.evaluations-bar {
+
+  background: #6d5dfc;
+
+}
+
+
+.flags-bar {
+
+  background: #22c55e;
+
+}
+
+
+.environments-bar {
+
+  background: #3b82f6;
+
+}
+
+
+.most-evaluated-bar {
+
+  background: #f59e0b;
+
+}
+
+
+/* =========================================
+   ANALYTICS CHART SECTION
+   ========================================= */
+
+.analytics-chart-section {
+
+  width: 100%;
+
+  margin-bottom: 40px;
 
 }
 
@@ -272,11 +443,21 @@
 
 }
 
+
 .analytics-section-header {
+
+  display: flex;
+
+  align-items: flex-end;
+
+  justify-content: space-between;
+
+  gap: 20px;
 
   margin-bottom: 18px;
 
 }
+
 
 .analytics-section-header h2 {
 
@@ -287,6 +468,7 @@
   font-size: 21px;
 
 }
+
 
 .analytics-section-header p {
 
@@ -299,29 +481,60 @@
 }
 
 
+.analytics-record-count {
+
+  flex-shrink: 0;
+
+  padding: 6px 10px;
+
+  border:
+    1px solid
+    var(--border-card);
+
+  border-radius: 6px;
+
+  background: var(--bg-card);
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+
+  font-weight: 600;
+
+}
+
+
 /* =========================================
-   TABLE
+   ANALYTICS TABLE
    ========================================= */
 
 .analytics-table-wrapper {
+
+  width: 100%;
 
   overflow-x: auto;
 
   background: var(--bg-card);
 
-  border: 1px solid var(--border-card);
+  border:
+    1px solid
+    var(--border-card);
 
   border-radius: 12px;
 
 }
 
+
 .analytics-table {
 
   width: 100%;
 
+  min-width: 800px;
+
   border-collapse: collapse;
 
 }
+
 
 .analytics-table th {
 
@@ -341,9 +554,12 @@
 
   text-transform: uppercase;
 
-  border-bottom: 1px solid var(--border-light);
+  border-bottom:
+    1px solid
+    var(--border-light);
 
 }
+
 
 .analytics-table td {
 
@@ -353,21 +569,22 @@
 
   font-size: 13px;
 
-  border-bottom: 1px solid var(--border-light);
+  border-bottom:
+    1px solid
+    var(--border-light);
+
+  vertical-align: middle;
 
 }
 
-.analytics-table tr:last-child td {
-
-  border-bottom: none;
-
-}
 
 .analytics-table tbody tr {
 
-  transition: background 0.2s ease;
+  transition:
+    background 0.2s ease;
 
 }
+
 
 .analytics-table tbody tr:hover {
 
@@ -375,9 +592,40 @@
 
 }
 
+
+.analytics-table tbody tr:last-child td {
+
+  border-bottom: none;
+
+}
+
+
 .analytics-table td strong {
 
   color: var(--text-primary);
+
+  font-weight: 600;
+
+}
+
+
+/* =========================================
+   ENVIRONMENT BADGE
+   ========================================= */
+
+.analytics-environment {
+
+  display: inline-block;
+
+  padding: 5px 9px;
+
+  border-radius: 6px;
+
+  background: var(--icon-bg);
+
+  color: var(--accent);
+
+  font-size: 11px;
 
   font-weight: 600;
 
@@ -406,9 +654,9 @@
 
   color: var(--accent);
 
-  font-weight: 700;
-
   font-size: 12px;
+
+  font-weight: 700;
 
 }
 
@@ -425,11 +673,14 @@
 
   background: var(--bg-card);
 
-  border: 1px solid var(--border-card);
+  border:
+    1px solid
+    var(--border-card);
 
   border-radius: 12px;
 
 }
+
 
 .analytics-empty-icon {
 
@@ -441,13 +692,17 @@
 
 }
 
+
 .analytics-empty h3 {
 
   margin: 0 0 8px;
 
   color: var(--text-primary);
 
+  font-size: 18px;
+
 }
+
 
 .analytics-empty p {
 
@@ -456,57 +711,6 @@
   color: var(--text-muted);
 
   font-size: 14px;
-
-}
-
-
-/* =========================================
-   ERROR
-   ========================================= */
-
-.analytics-error {
-
-  display: flex;
-
-  align-items: center;
-
-  justify-content: space-between;
-
-  gap: 15px;
-
-  margin-bottom: 25px;
-
-  padding: 12px 16px;
-
-  border: 1px solid rgba(239, 68, 68, 0.25);
-
-  border-radius: 8px;
-
-  background: rgba(239, 68, 68, 0.08);
-
-  color: #ef4444;
-
-  font-size: 13px;
-
-}
-
-.analytics-error button {
-
-  padding: 7px 12px;
-
-  border: 1px solid rgba(239, 68, 68, 0.3);
-
-  border-radius: 6px;
-
-  background: transparent;
-
-  color: #ef4444;
-
-  font-size: 12px;
-
-  font-weight: 600;
-
-  cursor: pointer;
 
 }
 
@@ -535,44 +739,61 @@
 
 
 /* =========================================
-   RESPONSIVE
+   RESPONSIVE - 1100px
    ========================================= */
 
-@media (max-width: 900px) {
+@media (max-width: 1100px) {
 
   .analytics-stat-grid {
 
     grid-template-columns:
-      repeat(2, 1fr);
-
-  }
-
-  .analytics-header {
-
-    padding: 24px 25px;
+      repeat(2, minmax(0, 1fr));
 
   }
 
 }
 
 
-@media (max-width: 600px) {
+/* =========================================
+   RESPONSIVE - 900px
+   ========================================= */
 
-  .analytics-stat-grid {
-
-    grid-template-columns: 1fr;
-
-  }
+@media (max-width: 900px) {
 
   .analytics-header {
 
-    padding: 20px;
+    padding: 25px 30px;
+
+  }
+
+
+  .analytics-content {
+
+    padding: 40px 30px;
+
+  }
+
+}
+
+
+/* =========================================
+   RESPONSIVE - 700px
+   ========================================= */
+
+@media (max-width: 700px) {
+
+  .analytics-header {
+
+    padding: 24px 20px;
 
     align-items: flex-start;
+
+    flex-direction: column;
 
     gap: 20px;
 
   }
+
 
   .analytics-header h1 {
 
@@ -580,19 +801,103 @@
 
   }
 
+
+  .back-dashboard-button {
+
+    width: 100%;
+
+  }
+
+
   .analytics-content {
 
     padding: 30px 20px;
 
   }
 
-  .analytics-toolbar {
 
-    flex-direction: column;
+  .analytics-toolbar {
 
     align-items: flex-start;
 
+    flex-direction: column;
+
     gap: 18px;
+
+  }
+
+
+  .analytics-stat-grid {
+
+    grid-template-columns: 1fr;
+
+  }
+
+
+  .analytics-section-header {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+  }
+
+
+  .analytics-record-count {
+
+    align-self: flex-start;
+
+  }
+
+}
+
+
+/* =========================================
+   RESPONSIVE - 500px
+   ========================================= */
+
+@media (max-width: 500px) {
+
+  .analytics-content {
+
+    padding: 25px 15px;
+
+  }
+
+
+  .analytics-header {
+
+    padding: 20px 15px;
+
+  }
+
+
+  .analytics-header h1 {
+
+    font-size: 26px;
+
+  }
+
+
+  .analytics-stat-card {
+
+    padding: 20px;
+
+  }
+
+
+  .analytics-error {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+  }
+
+
+  .analytics-error button {
+
+    align-self: flex-start;
 
   }
 

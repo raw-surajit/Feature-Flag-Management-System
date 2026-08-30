@@ -1,7 +1,9 @@
 function FlagTable({
   flags,
   selectedFlag,
-  onSelectFlag
+  onSelectFlag,
+  onEditFlag,
+  onDeleteFlag
 }) {
 
   return (
@@ -66,7 +68,7 @@ function FlagTable({
                 </th>
 
                 <th>
-                  Action
+                  Actions
                 </th>
 
               </tr>
@@ -101,9 +103,11 @@ function FlagTable({
 
 
                   <td>
+
                     <span className="type-badge">
                       {flag.type}
                     </span>
+
                   </td>
 
 
@@ -134,12 +138,38 @@ function FlagTable({
 
                   <td>
 
-                    <button
-                      className="select-flag-button"
-                      onClick={() => onSelectFlag(flag)}
-                    >
-                      Configure
-                    </button>
+                    <div className="flag-actions">
+
+                      <button
+                        className="select-flag-button"
+                        onClick={() =>
+                          onSelectFlag(flag)
+                        }
+                      >
+                        Configure
+                      </button>
+
+
+                      <button
+                        className="edit-flag-button"
+                        onClick={() =>
+                          onEditFlag(flag)
+                        }
+                      >
+                        Edit
+                      </button>
+
+
+                      <button
+                        className="delete-flag-button"
+                        onClick={() =>
+                          onDeleteFlag(flag)
+                        }
+                      >
+                        Delete
+                      </button>
+
+                    </div>
 
                   </td>
 

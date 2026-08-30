@@ -9,7 +9,9 @@
 }
 
 
-/* HEADER */
+/* ========================================
+   HEADER
+======================================== */
 
 .audit-header {
 
@@ -63,17 +65,19 @@
 }
 
 
-/* LOGOUT */
+/* ========================================
+   ADMIN DASHBOARD BUTTON
+======================================== */
 
-.audit-logout-button {
+.audit-back-button {
 
-  padding: 10px 18px;
+  padding: 10px 16px;
 
   border: 1px solid var(--border-light);
 
   border-radius: 8px;
 
-  background: transparent;
+  background: var(--bg-card);
 
   color: var(--text-secondary);
 
@@ -87,18 +91,20 @@
 
 }
 
-.audit-logout-button:hover {
-
-  background: var(--bg-card);
+.audit-back-button:hover {
 
   color: var(--text-primary);
 
   border-color: var(--text-muted);
 
+  background: var(--bg-body);
+
 }
 
 
-/* CONTENT */
+/* ========================================
+   CONTENT
+======================================== */
 
 .audit-content {
 
@@ -111,7 +117,9 @@
 }
 
 
-/* TOOLBAR */
+/* ========================================
+   TOOLBAR
+======================================== */
 
 .audit-toolbar {
 
@@ -146,40 +154,268 @@
 }
 
 
-/* BACK BUTTON */
+/* ========================================
+   FILTER ACTIVITY
+======================================== */
 
-.audit-back-button {
+.audit-filters {
 
-  padding: 10px 16px;
+  margin-bottom: 30px;
+
+  padding: 24px;
+
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-card);
+
+  border-radius: 12px;
+
+}
+
+
+.audit-filters-header {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 25px;
+
+  margin-bottom: 24px;
+
+}
+
+
+.audit-filters-header h3 {
+
+  margin: 0 0 7px;
+
+  color: var(--text-primary);
+
+  font-size: 17px;
+
+  font-weight: 700;
+
+}
+
+
+.audit-filters-header p {
+
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: 13px;
+
+  line-height: 1.5;
+
+}
+
+
+/* ========================================
+   FILTER GRID
+======================================== */
+
+.audit-filter-grid {
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 20px;
+
+}
+
+
+/* ========================================
+   FILTER GROUP
+======================================== */
+
+.audit-filter-group {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 9px;
+
+  min-width: 0;
+
+}
+
+
+.audit-filter-group label {
+
+  color: var(--text-secondary);
+
+  font-size: 11px;
+
+  font-weight: 700;
+
+  letter-spacing: 0.7px;
+
+  text-transform: uppercase;
+
+}
+
+
+/* ========================================
+   SELECT / DATE INPUT
+======================================== */
+
+.audit-filter-group select,
+
+.audit-filter-group input {
+
+  width: 100%;
+
+  min-height: 44px;
+
+  box-sizing: border-box;
+
+  padding: 10px 12px;
 
   border: 1px solid var(--border-light);
 
   border-radius: 8px;
 
-  background: var(--bg-card);
+  outline: none;
 
-  color: var(--text-secondary);
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+  font-family: inherit;
 
   font-size: 13px;
 
-  font-weight: 600;
-
   cursor: pointer;
 
-  transition: 0.2s ease;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
 
 }
 
-.audit-back-button:hover {
 
-  color: var(--text-primary);
+.audit-filter-group select:hover,
+
+.audit-filter-group input:hover {
 
   border-color: var(--text-muted);
 
 }
 
 
-/* ERROR */
+.audit-filter-group select:focus,
+
+.audit-filter-group input:focus {
+
+  border-color: var(--accent);
+
+  box-shadow:
+    0 0 0 3px
+    rgba(109, 93, 252, 0.10);
+
+}
+
+
+.audit-filter-group input[type="date"] {
+
+  color-scheme: dark;
+
+}
+
+
+.audit-filter-group select option {
+
+  background: var(--bg-card);
+
+  color: var(--text-primary);
+
+}
+
+
+/* ========================================
+   CLEAR FILTERS
+======================================== */
+
+.audit-clear-filters {
+
+  min-height: 40px;
+
+  padding: 9px 15px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+
+}
+
+
+.audit-clear-filters:hover {
+
+  background: var(--bg-body);
+
+  border-color: var(--accent);
+
+  color: var(--accent);
+
+}
+
+
+/* ========================================
+   FILTER RESULT
+======================================== */
+
+.audit-filter-result {
+
+  margin-top: 22px;
+
+  padding-top: 16px;
+
+  border-top: 1px solid var(--border-card);
+
+  color: var(--text-muted);
+
+  font-size: 12px;
+
+}
+
+
+.audit-filter-result strong {
+
+  color: var(--text-secondary);
+
+  font-weight: 600;
+
+}
+
+
+/* ========================================
+   ERROR
+======================================== */
 
 .audit-error {
 
@@ -231,7 +467,9 @@
 }
 
 
-/* TABLE */
+/* ========================================
+   TABLE
+======================================== */
 
 .audit-table-wrapper {
 
@@ -325,7 +563,9 @@
 }
 
 
-/* ACTION */
+/* ========================================
+   ACTION
+======================================== */
 
 .audit-action {
 
@@ -391,7 +631,9 @@
 }
 
 
-/* FLAG */
+/* ========================================
+   FLAG
+======================================== */
 
 .audit-flag {
 
@@ -422,7 +664,9 @@
 }
 
 
-/* ENVIRONMENT */
+/* ========================================
+   ENVIRONMENT
+======================================== */
 
 .audit-environment {
 
@@ -443,7 +687,9 @@
 }
 
 
-/* ACTOR */
+/* ========================================
+   ACTOR
+======================================== */
 
 .audit-actor {
 
@@ -454,7 +700,9 @@
 }
 
 
-/* TIMESTAMP */
+/* ========================================
+   TIMESTAMP
+======================================== */
 
 .audit-timestamp {
 
@@ -467,7 +715,9 @@
 }
 
 
-/* DETAILS */
+/* ========================================
+   DETAILS
+======================================== */
 
 .audit-details {
 
@@ -484,6 +734,7 @@
   animation: auditDetailsIn 0.2s ease;
 
 }
+
 
 @keyframes auditDetailsIn {
 
@@ -506,7 +757,9 @@
 }
 
 
-/* DETAILS HEADER */
+/* ========================================
+   DETAILS HEADER
+======================================== */
 
 .audit-details-header {
 
@@ -578,7 +831,9 @@
 }
 
 
-/* DETAILS META */
+/* ========================================
+   DETAILS META
+======================================== */
 
 .audit-details-meta {
 
@@ -631,7 +886,9 @@
 }
 
 
-/* CHANGES */
+/* ========================================
+   CHANGES
+======================================== */
 
 .audit-changes {
 
@@ -670,7 +927,9 @@
 }
 
 
-/* CHANGE LIST */
+/* ========================================
+   CHANGE LIST
+======================================== */
 
 .audit-change-list {
 
@@ -775,7 +1034,9 @@
 }
 
 
-/* NO CHANGES */
+/* ========================================
+   NO CHANGES
+======================================== */
 
 .audit-no-changes {
 
@@ -794,7 +1055,9 @@
 }
 
 
-/* EMPTY */
+/* ========================================
+   EMPTY
+======================================== */
 
 .audit-empty {
 
@@ -841,7 +1104,46 @@
 }
 
 
-/* LOADING */
+/* ========================================
+   EMPTY CLEAR BUTTON
+======================================== */
+
+.audit-empty-clear {
+
+  margin-top: 18px;
+
+  padding: 9px 15px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 7px;
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.audit-empty-clear:hover {
+
+  border-color: var(--accent);
+
+  color: var(--accent);
+
+}
+
+
+/* ========================================
+   LOADING
+======================================== */
 
 .audit-loading {
 
@@ -862,9 +1164,31 @@
 }
 
 
-/* RESPONSIVE */
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 1100px) {
+
+  .audit-filter-grid {
+
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+
+  }
+
+}
+
 
 @media (max-width: 900px) {
+
+  .audit-filter-grid {
+
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+  }
+
 
   .audit-details-meta {
 
@@ -872,6 +1196,7 @@
       repeat(2, 1fr);
 
   }
+
 
   .audit-change-row {
 
@@ -900,11 +1225,13 @@
 
   }
 
+
   .audit-content {
 
     padding: 30px 20px;
 
   }
+
 
   .audit-toolbar {
 
@@ -916,17 +1243,54 @@
 
   }
 
+
+  .audit-filters {
+
+    padding: 20px;
+
+  }
+
+
+  .audit-filters-header {
+
+    align-items: flex-start;
+
+    flex-direction: column;
+
+    gap: 15px;
+
+  }
+
+
+  .audit-clear-filters {
+
+    width: 100%;
+
+  }
+
+
+  .audit-filter-grid {
+
+    grid-template-columns: 1fr;
+
+    gap: 16px;
+
+  }
+
+
   .audit-details {
 
     padding: 20px;
 
   }
 
+
   .audit-details-meta {
 
     grid-template-columns: 1fr;
 
   }
+
 
   .audit-change-row {
 
@@ -935,6 +1299,7 @@
     gap: 10px;
 
   }
+
 
   .audit-change-arrow {
 
@@ -952,6 +1317,7 @@
     font-size: 28px;
 
   }
+
 
   .audit-content {
 

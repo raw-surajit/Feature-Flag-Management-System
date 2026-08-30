@@ -20,6 +20,10 @@ from App.Schemas.environment import (
     EnvironmentUpdate
 )
 
+from App.Services.flag_cleanup_service import (
+    get_flag_cleanup_candidates
+)
+
 from App.Services.evaluation_engine import evaluate_flag
 from App.Services.evaluation_analytics import get_current_analytics
 from App.Services.audit_service import create_audit_log
@@ -636,4 +640,25 @@ def get_audit_logs(
         db.query(AuditLog)
         .order_by(AuditLog.timestamp.desc())
         .all()
+    )
+
+
+# FLAG CLEANUP API
+
+# GET /flag-cleanup
+# Identify flags that may be safely removed
+@router.get("/flag-cleanup")
+def get_flag_cleanup(
+    days: int = 30,
+    db: Session = Depends(get_db)
+):
+    if days < 1:
+        raise HTTPException(
+            status_code=400,
+            detail="days must be greater than 0"
+        )
+
+    return get_flag_cleanup_candidates(
+        db=db,
+        days=days
     )

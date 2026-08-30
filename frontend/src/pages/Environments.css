@@ -63,41 +63,6 @@
 
 
 /* =========================================
-   LOGOUT
-   ========================================= */
-
-.environments-logout {
-
-  padding: 10px 18px;
-
-  border: 1px solid var(--border-light);
-
-  border-radius: 8px;
-
-  background: transparent;
-
-  color: var(--text-secondary);
-
-  font-size: 13px;
-
-  font-weight: 600;
-
-  cursor: pointer;
-
-  transition: 0.2s ease;
-
-}
-
-.environments-logout:hover {
-
-  background: var(--bg-card);
-
-  color: var(--text-primary);
-
-}
-
-
-/* =========================================
    CONTENT
    ========================================= */
 
@@ -180,6 +145,409 @@
   color: var(--text-primary);
 
   border-color: var(--text-muted);
+
+}
+
+/* =========================================
+   TOOLBAR ACTIONS
+   ========================================= */
+
+.environment-toolbar-actions {
+
+  display: flex;
+
+  align-items: center;
+
+  gap: 12px;
+
+}
+
+
+/* =========================================
+   CREATE ENVIRONMENT BUTTON
+   ========================================= */
+
+.create-environment-button {
+
+  padding: 10px 16px;
+
+  border: 1px solid var(--accent);
+
+  border-radius: 8px;
+
+  background: var(--accent);
+
+  color: white;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+.create-environment-button:hover {
+
+  opacity: 0.9;
+
+  transform: translateY(-1px);
+
+}
+
+
+/* =========================================
+   ERROR MESSAGE
+   ========================================= */
+
+.environment-error {
+
+  display: flex;
+
+  align-items: center;
+
+  justify-content: space-between;
+
+  gap: 15px;
+
+  margin-bottom: 25px;
+
+  padding: 13px 16px;
+
+  border: 1px solid #ef4444;
+
+  border-radius: 8px;
+
+  background: rgba(239, 68, 68, 0.08);
+
+  color: #ef4444;
+
+  font-size: 13px;
+
+}
+
+.environment-error button {
+
+  border: none;
+
+  background: transparent;
+
+  color: #ef4444;
+
+  font-size: 20px;
+
+  cursor: pointer;
+
+}
+
+
+/* =========================================
+   CREATE / EDIT FORM
+   ========================================= */
+
+.environment-form-card {
+
+  margin-bottom: 30px;
+
+  padding: 26px;
+
+  background: var(--bg-card);
+
+  border: 1px solid var(--border-card);
+
+  border-radius: 12px;
+
+}
+
+
+.environment-form-header {
+
+  margin-bottom: 24px;
+
+}
+
+.environment-form-header h2 {
+
+  margin: 0 0 7px;
+
+  color: var(--text-primary);
+
+  font-size: 20px;
+
+}
+
+.environment-form-header p {
+
+  margin: 0;
+
+  color: var(--text-muted);
+
+  font-size: 13px;
+
+}
+
+
+.environment-form {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 20px;
+
+}
+
+
+.environment-form-group {
+
+  display: flex;
+
+  flex-direction: column;
+
+  gap: 8px;
+
+}
+
+
+.environment-form-group label {
+
+  color: var(--text-secondary);
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+}
+
+
+.environment-form-group input,
+.environment-form-group textarea {
+
+  width: 100%;
+
+  box-sizing: border-box;
+
+  padding: 11px 13px;
+
+  border: 1px solid var(--border-light);
+
+  border-radius: 8px;
+
+  outline: none;
+
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+  font-family: inherit;
+
+  font-size: 13px;
+
+  transition: 0.2s ease;
+
+}
+
+
+.environment-form-group textarea {
+
+  resize: vertical;
+
+}
+
+
+.environment-form-group input:focus,
+.environment-form-group textarea:focus {
+
+  border-color: var(--accent);
+
+}
+
+
+.environment-form-group input:disabled {
+
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+}
+
+
+.environment-form-group small {
+
+  color: var(--text-muted);
+
+  font-size: 11px;
+
+}
+
+
+.environment-form-actions {
+
+  display: flex;
+
+  justify-content: flex-end;
+
+  gap: 10px;
+
+  padding-top: 5px;
+
+}
+
+
+.environment-cancel-button,
+.environment-save-button {
+
+  padding: 10px 17px;
+
+  border-radius: 8px;
+
+  font-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+
+.environment-cancel-button {
+
+  border: 1px solid var(--border-light);
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+}
+
+
+.environment-cancel-button:hover {
+
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+}
+
+
+.environment-save-button {
+
+  border: 1px solid var(--accent);
+
+  background: var(--accent);
+
+  color: white;
+
+}
+
+
+.environment-save-button:hover {
+
+  opacity: 0.9;
+
+}
+
+
+.environment-cancel-button:disabled,
+.environment-save-button:disabled {
+
+  opacity: 0.6;
+
+  cursor: not-allowed;
+
+}
+
+
+/* =========================================
+   ENVIRONMENT CARD ACTIONS
+   ========================================= */
+
+.environment-actions {
+
+  display: flex;
+
+  gap: 10px;
+
+  margin-top: 22px;
+
+  padding-top: 18px;
+
+  border-top: 1px solid var(--border-light);
+
+}
+
+
+.environment-edit-button,
+.environment-delete-button {
+
+  flex: 1;
+
+  padding: 9px 12px;
+
+  border-radius: 7px;
+
+  font-size: 12px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+
+}
+
+
+.environment-edit-button {
+
+  border: 1px solid var(--border-light);
+
+  background: transparent;
+
+  color: var(--text-secondary);
+
+}
+
+
+.environment-edit-button:hover {
+
+  background: var(--bg-body);
+
+  color: var(--text-primary);
+
+  border-color: var(--text-muted);
+
+}
+
+
+.environment-delete-button {
+
+  border: 1px solid #ef4444;
+
+  background: transparent;
+
+  color: #ef4444;
+
+}
+
+
+.environment-delete-button:hover {
+
+  background: rgba(239, 68, 68, 0.08);
+
+}
+
+
+/* =========================================
+   EMPTY STATE CREATE BUTTON
+   ========================================= */
+
+.empty-create-button {
+
+  margin-top: 20px;
 
 }
 
@@ -455,42 +823,34 @@
 
 @media (max-width: 600px) {
 
-  .environment-grid {
+  .environment-toolbar-actions {
 
-    grid-template-columns: 1fr;
+  width: 100%;
 
-  }
+  flex-direction: column;
 
-  .environments-header {
+  align-items: stretch;
 
-    padding: 20px;
+}
 
-    align-items: flex-start;
+.create-environment-button,
+.back-dashboard-button {
 
-    gap: 20px;
+  width: 100%;
 
-  }
+}
 
-  .environments-header h1 {
+.environment-form-actions {
 
-    font-size: 28px;
+  flex-direction: column-reverse;
 
-  }
+}
 
-  .environments-content {
+.environment-cancel-button,
+.environment-save-button {
 
-    padding: 30px 20px;
+  width: 100%;
 
-  }
-
-  .environments-toolbar {
-
-    flex-direction: column;
-
-    align-items: flex-start;
-
-    gap: 18px;
-
-  }
+}
 
 }
